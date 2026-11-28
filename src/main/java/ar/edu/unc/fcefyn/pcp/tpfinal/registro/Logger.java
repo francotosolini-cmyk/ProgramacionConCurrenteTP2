@@ -171,9 +171,10 @@ public class Logger {
     }
 
     /**
-     * Escribe {@code <base>_invariantes.log} con la política, cada invariante en orden de cierre
-     * de rama (T3/T5/T8 en el log de transiciones), totales y porcentajes, y el resultado de la
-     * verificación por regex. Debe invocarse después de close() y de InvariantChecker.procesarLog().
+     * Escribe {@code <base>_invariantes.log} con la política, las finalizaciones de rama en orden
+     * (T3/T5/T8 depositan en P9; el ciclo recién se completa con T9), los ciclos completos por tipo
+     * con sus porcentajes y el resultado de la verificación por regex.
+     * Debe invocarse después de close() y de InvariantChecker.procesarLog().
      *
      * @param res      resultado de la verificación por regex.
      * @param esperado total de invariantes exigido.
@@ -190,10 +191,11 @@ public class Logger {
             w.newLine();
             w.newLine();
 
-            // Orden de cierre: cada T3/T5/T8 deposita en P9 el resultado de un invariante
-            w.write("Invariantes completados (orden de cierre de rama: T3 / T5 / T8):");
+            // T3/T5/T8 terminan la rama y depositan en P9; el ciclo se completa recién con T9
+            w.write("Finalizaciones de rama / llegada a P9 (T3 / T5 / T8; el ciclo se completa con T9):");
             w.newLine();
             int[] cierres = new int[3];
+            int disparosT9 = 0;
             int n = 0;
             for (String linea : Files.readAllLines(Paths.get(logFilePath), StandardCharsets.UTF_8)) {
                 String[] partes = linea.trim().split("\\s+");
@@ -203,14 +205,17 @@ public class Logger {
                 int t = Integer.parseInt(partes[0].substring(1));
                 String tipo;
                 if (t == ConfigPagos.T3) {
-                    tipo = "TI1 Tarjeta       (T0 T1 T2 T3 T9)";
+                    tipo = "Tarjeta       llega a P9 (T3)";
                     cierres[0]++;
                 } else if (t == ConfigPagos.T5) {
-                    tipo = "TI2 Alto Riesgo   (T0 T4 T5 T9)";
+                    tipo = "Alto Riesgo   llega a P9 (T5)";
                     cierres[1]++;
                 } else if (t == ConfigPagos.T8) {
-                    tipo = "TI3 Transferencia (T0 T6 T7 T8 T9)";
+                    tipo = "Transferencia llega a P9 (T8)";
                     cierres[2]++;
+                } else if (t == ConfigPagos.T9) {
+                    disparosT9++;
+                    continue;
                 } else {
                     continue;
                 }
@@ -218,9 +223,12 @@ public class Logger {
                 w.write(String.format("  %4d  %s  t_rel=%6d ms", n, tipo, Long.parseLong(partes[1]) - inicioMs));
                 w.newLine();
             }
+            w.write(String.format("  Disparos de T9: %d | finalizaciones sin T9 (tokens en P9): %d",
+                    disparosT9, n - disparosT9));
+            w.newLine();
             w.newLine();
 
-            w.write("Totales (regex, total " + res.getTotalInvariantes() + "):");
+            w.write("Ciclos completos por tipo (regex, total " + res.getTotalInvariantes() + "):");
             w.newLine();
             w.write(String.format("  TI1 Tarjeta       = %3d (%6.2f%%)%n", res.tarjeta, res.getPorcentajeTarjeta()));
             w.write(String.format("  TI2 Alto Riesgo   = %3d (%6.2f%%)%n", res.altoRiesgo, res.getPorcentajeAltoRiesgo()));
@@ -240,7 +248,7 @@ public class Logger {
             w.newLine();
             boolean cruceOk = cierres[0] == res.tarjeta && cierres[1] == res.altoRiesgo
                     && cierres[2] == res.transferencia;
-            w.write(String.format("  Cruce con orden de cierre: TI1=%d TI2=%d TI3=%d -> %s",
+            w.write(String.format("  Cruce finalizaciones de rama vs ciclos completos: Tarjeta=%d AltoRiesgo=%d Transferencia=%d -> %s",
                     cierres[0], cierres[1], cierres[2], cruceOk ? "OK" : "DIFIERE"));
             w.newLine();
             w.write("  Residuo: '" + res.resto + "'" + (res.resto.isEmpty() ? " (vacío)" : ""));
