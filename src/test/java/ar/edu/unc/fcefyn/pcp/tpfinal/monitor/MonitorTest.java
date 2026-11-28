@@ -402,4 +402,40 @@ class MonitorTest {
         assertFalse(politica.consultaSinDisparo.get(),
                 "Se consultó a la política sin un nuevo disparo exitoso");
     }
+
+    @Test
+    void hiloInterrumpidoEnColaSaleSinDispararYRetiraSuEspera()
+            throws InterruptedException {
+        RedPetri red = new RedPetri(new ConfigPagos());
+        LoggerExclusion log = new LoggerExclusion();
+        Monitor monitor = new Monitor(red, new PoliticaPrimera(), log);
+
+        AtomicBoolean resultado = new AtomicBoolean(true);
+        AtomicBoolean interrumpido = new AtomicBoolean(false);
+
+        Thread hilo = new Thread(() -> {
+            resultado.set(monitor.fireTransition(ConfigPagos.T4));
+            interrumpido.set(Thread.currentThread().isInterrupted());
+        }, "Riesgo-interrumpido");
+
+        hilo.setDaemon(true);
+        hilo.start();
+
+        try {
+            esperarEnCola(hilo);
+        } finally {
+            hilo.interrupt();
+            hilo.join(2000);
+        }
+
+        assertFalse(hilo.isAlive(), "El hilo interrumpido debe terminar");
+        assertFalse(resultado.get());
+        assertTrue(interrumpido.get());
+        assertEquals(0, red.getFireCount(ConfigPagos.T4));
+
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> {
+            assertTrue(monitor.fireTransition(ConfigPagos.T0));
+            assertTrue(monitor.fireTransition(ConfigPagos.T4));
+        });
+    }
 }
