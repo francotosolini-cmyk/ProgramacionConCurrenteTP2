@@ -12,13 +12,19 @@ public class Colas {
         }
     }
 
-    public void esperar(int t){
+    public boolean esperar(int t){
         try {
             semaforos[t].acquire();
+            return true;
         }
         catch (InterruptedException e){
             Thread.currentThread().interrupt();
+            return false;
         }
+    }
+
+    public void esperarParaLimpieza(int t) {
+        semaforos[t].acquireUninterruptibly();
     }
 
     public void despertar(int t){

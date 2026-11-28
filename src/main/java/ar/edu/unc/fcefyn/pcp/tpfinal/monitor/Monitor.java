@@ -3,6 +3,7 @@ package ar.edu.unc.fcefyn.pcp.tpfinal.monitor;
 import ar.edu.unc.fcefyn.pcp.tpfinal.politica.Politica;
 import ar.edu.unc.fcefyn.pcp.tpfinal.red.RedPetri;
 import ar.edu.unc.fcefyn.pcp.tpfinal.registro.Logger;
+import java.util.concurrent.atomic.AtomicIntegerArray;
 
 public class Monitor implements MonitorInterface {
     private final RedPetri redPetri;
@@ -14,7 +15,7 @@ public class Monitor implements MonitorInterface {
     // Hilos que anunciaron (con el mutex tomado) que van a esperar en cada transición.
     // Se usa en lugar de Colas.hilosEsperando() para no perder despertares: un hilo
     // cuenta como esperando aunque todavía no haya llegado al acquire() del semáforo.
-    private final int[] esperando;
+    private final AtomicIntegerArray esperando;
 
     public Monitor(RedPetri redPetri, Politica politica, Logger logger) {
         this(redPetri, politica, logger, null);
@@ -26,13 +27,15 @@ public class Monitor implements MonitorInterface {
         this.mutex = new Mutex();
         this.logger = logger;
         this.colas = new Colas(redPetri.getTransicionesCount());
-        this.esperando = new int[redPetri.getTransicionesCount()];
+        this.esperando = new AtomicIntegerArray(redPetri.getTransicionesCount());
         this.control = new ControlTemporal(alphaMs, redPetri.getSensitisedTransitions());
     }
 
     @Override
     public boolean fireTransition(int t){
-        mutex.adquirir();
+        if(!mutex.adquirir()) {
+            return false;
+        }
 
         while (true){
 
@@ -56,10 +59,12 @@ public class Monitor implements MonitorInterface {
                     long espera = control.tiempoEspera(t);
                     control.setEsperandoVentana(t);
                     mutex.liberar(); // todavía no hubo un disparo exitoso
+
                     boolean interrumpido = control.dormir(espera);  // duerme fuera del mutex
-                    mutex.adquirir();
+
+                    mutex.adquirirParaLimpieza();
                     control.limpiarEsperandoVentana(t);             // el flag se baja después del acquire
-                    if (interrumpido) {
+                    if (interrumpido || Thread.currentThread().isInterrupted()) {
                         Thread.currentThread().interrupt();
                         mutex.liberar();
                         return false;
@@ -89,17 +94,35 @@ public class Monitor implements MonitorInterface {
                 return true;
             }
 
-            // No sensibilizada (o ventana ocupada por otro hilo):
-            esperando[t]++;
+            // No sensibilizada o ventana ocupada por otro hilo:
+            esperando.incrementAndGet(t);
             mutex.liberar();
-            colas.esperar(t);
 
-            // Despertado por despertarTodos(): no tiene el mutex, sale sin liberarlo
-            // ni volver a despertar a nadie.
+            if (!colas.esperar(t)) {
+                if (!retirarEspera(t)) {
+                    // La espera ya fue descontada por un despertar.
+                    colas.esperarParaLimpieza(t);
+
+                    if (!redPetri.isFinished()) {
+                        mutex.liberar();
+                    }
+                }
+
+                return false;
+            }
+
+            // El despertar de finalización no transfiere el mutex.
             if (redPetri.isFinished()) {
                 return false;
             }
-            // Despertado por despertar(): recibió el mutex (paso de testigo), reintenta (loop)
+
+            // Recibió el testigo, pero fue interrumpido antes de continuar.
+            if (Thread.currentThread().isInterrupted()) {
+                mutex.liberar();
+                return false;
+            }
+
+            // Conserva el testigo y vuelve al inicio del while.
         }
     }
 
@@ -114,7 +137,7 @@ public class Monitor implements MonitorInterface {
         boolean[] wakeableThreads = new boolean[redPetri.getTransicionesCount()];
 
         for (int i = 0; i < sensitised.length; i++) {
-            wakeableThreads[i] = esperando[i] > 0
+            wakeableThreads[i] = esperando.get(i) > 0
                     && sensitised[i]
                     && !control.hayAlguienEsperandoVentana(i);
         }
@@ -141,11 +164,27 @@ public class Monitor implements MonitorInterface {
         if (areThreadsWakeable) {
             //Si hay uno o más hilos para despertar, la politica elije a quien despertar
             int selectedThread = politica.elegir(wakeableThreads);
-            esperando[selectedThread]--;
-            colas.despertar(selectedThread);
+            if (retirarEspera(selectedThread)) {
+                colas.despertar(selectedThread);
+            } else {
+                mutex.liberar();
+            }
         } else {
             //Si no hay hilos para despertar, libre el mutex
             mutex.liberar();
         }
+    }
+
+    private boolean retirarEspera(int t) {
+        int cantidad = esperando.get(t);
+
+        while (cantidad > 0) {
+            if (esperando.compareAndSet(t, cantidad, cantidad - 1)) {
+                return true;
+            }
+            cantidad = esperando.get(t);
+        }
+
+        return false;
     }
 }
