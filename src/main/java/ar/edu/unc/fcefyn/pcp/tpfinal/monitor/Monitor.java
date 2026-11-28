@@ -164,6 +164,7 @@ public class Monitor implements MonitorInterface {
         if (areThreadsWakeable) {
             //Si hay uno o más hilos para despertar, la politica elije a quien despertar
             int selectedThread = politica.elegir(wakeableThreads);
+            logger.logPolitica(wakeableThreads, selectedThread);
             if (retirarEspera(selectedThread)) {
                 colas.despertar(selectedThread);
             } else {

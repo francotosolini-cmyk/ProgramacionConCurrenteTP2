@@ -17,17 +17,17 @@ public class InvariantChecker {
 
     // Regex para Invariante 1 (Tarjeta: T0 T1 T2 T3 T9)
     // Captura y preserva cualquier disparo intercalado entre sus etapas
-    private static final Pattern P_TARJETA = Pattern.compile(
+    static final Pattern P_TARJETA = Pattern.compile(
         "\\bT0\\b((?:(?!\\bT0\\b).)*?)\\bT1\\b((?:(?!\\bT2\\b).)*?)\\bT2\\b((?:(?!\\bT3\\b).)*?)\\bT3\\b((?:(?!\\bT9\\b).)*?)\\bT9\\b"
     );
 
     // Regex para Invariante 2 (Alto Riesgo: T0 T4 T5 T9)
-    private static final Pattern P_ALTO_RIESGO = Pattern.compile(
+    static final Pattern P_ALTO_RIESGO = Pattern.compile(
         "\\bT0\\b((?:(?!\\bT0\\b).)*?)\\bT4\\b((?:(?!\\bT5\\b).)*?)\\bT5\\b((?:(?!\\bT9\\b).)*?)\\bT9\\b"
     );
 
     // Regex para Invariante 3 (Transferencia: T0 T6 T7 T8 T9)
-    private static final Pattern P_TRANSFERENCIA = Pattern.compile(
+    static final Pattern P_TRANSFERENCIA = Pattern.compile(
         "\\bT0\\b((?:(?!\\bT0\\b).)*?)\\bT6\\b((?:(?!\\bT7\\b).)*?)\\bT7\\b((?:(?!\\bT8\\b).)*?)\\bT8\\b((?:(?!\\bT9\\b).)*?)\\bT9\\b"
     );
 
