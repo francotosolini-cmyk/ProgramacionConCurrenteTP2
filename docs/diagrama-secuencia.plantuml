@@ -25,26 +25,27 @@ activate X
 X --> M
 deactivate X
 
-alt Caso A: Transición t sensibilizada (Disparo exitoso)
-    M -> R : isSensitised(t)
-    R --> M : true
-    
+M -> R : getSensitisedTransitions()
+R --> M : sensibilizadas[]
+M -> P : permitidas(sensibilizadas[])
+P --> M : permitidas[]
+
+alt Caso A: Transición permitida por política (permitidas[t] == true)
     M -> R : fire(t)
     note right of R: Actualiza el marcado M\ny verifica invariantes de plaza (Req. 12)
-    R --> M
+    R --> M : true
     
     M -> L : logTransition(t)
     note right of L: Escribe "T<t> timestamp" en el log
     
     group signalNext() [Paso de Testigo o Liberación]
-        M -> R : getSensitisedTransitions()
-        R --> M : sensibilizadas[]
-        M -> P : permitidas(sensibilizadas[])
-        P --> M : permitidas[]
+        M -> M : getAwaitingSensitisedTransitions()
+        note over M: Combina permitidas[] con esperando[] > 0
         
-        alt Hay hilos esperando en transiciones habilitadas
+        alt Hay hilos esperando en transiciones candidatas
             M -> P : elegir(candidatas[])
             P --> M : transición elegida
+            note over M: esperando[elegida]--
             M -> C : despertar(elegida)
             note over M, C: El mutex NO se libera a nivel global:\nse transfiere directo al hilo despertado (Paso de Testigo)
         else No hay candidatos para despertar
@@ -54,14 +55,15 @@ alt Caso A: Transición t sensibilizada (Disparo exitoso)
     
     M --> W : true (disparo completado)
 
-else Caso B: Transición t NO sensibilizada (Espera en cola)
-    M -> R : isSensitised(t)
-    R --> M : false
-    
+else Caso B: Transición NO permitida o no sensibilizada (permitidas[t] == false)
     note over M: Se anota en esperando[t]++
     
-    group signalNext() [Cede el mutex antes de suspenderse]
+    group signalNext() [Cede el testigo antes de suspenderse]
+        M -> M : getAwaitingSensitisedTransitions()
         alt Hay otro hilo esperando y habilitado
+            M -> P : elegir(candidatas[])
+            P --> M : transición elegida
+            note over M: esperando[elegida]--
             M -> C : despertar(elegida)
         else Nadie puede avanzar
             M -> X : liberar()

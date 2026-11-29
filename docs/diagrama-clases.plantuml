@@ -29,7 +29,7 @@ class ConfigPagos {
 
 class RedPetri {
   - I : int[][]
-  - IMinus : int[][]
+  - iMinus : int[][]
   - marcado : int[]
   - fireCount : int[]
   - placeInvariants : int[][]
@@ -40,7 +40,7 @@ class RedPetri {
   + RedPetri(config: ConfigPagos)
   + isSensitised(t: int): boolean
   + getSensitisedTransitions(): boolean[]
-  + fire(t: int): void
+  + fire(t: int): boolean
   + isFinished(): boolean
   + getTransicionesCount(): int
   + getMarcadoActual(): int[]
@@ -66,9 +66,10 @@ class Monitor implements MonitorInterface {
   - mutex : Mutex
   - colas : Colas
   - logger : Logger
+  - esperando : int[]
   + Monitor(redPetri: RedPetri, politica: Politica, logger: Logger)
   + fireTransition(transition: int): boolean
-  - getWaitingSensitisedTransitions(): boolean[]
+  - getAwaitingSensitisedTransitions(): boolean[]
   - signalNext(): void
   - liberarTodos(): void
 }
@@ -97,18 +98,18 @@ note bottom of Mutex
 end note
 
 class Colas {
-  - colas : Semaphore[]
-  - esperando : int[]
+  - semaforos : Semaphore[]
   + Colas(cantidadTransiciones: int)
   + esperar(t: int): void
   + despertar(t: int): void
-  + hayEsperando(): boolean[]
+  + hayEsperando(): boolean
+  + hayEsperando(t: int): boolean
+  + hilosEsperando(): boolean[]
   + despertarTodos(): void
 }
 
 note bottom of Colas
-  Una cola por transición, con un contador
-  de hilos esperando en cada una
+  Una cola por transición basada en semáforos
   (reemplaza a Condition[]).
 end note
 
@@ -124,7 +125,6 @@ note right of Politica
 end note
 
 class RandomPolicy implements Politica {
-  - random : Random
   + RandomPolicy()
   + permitidas(sensibilizadas: boolean[]): boolean[]
   + elegir(candidatas: boolean[]): int
@@ -132,14 +132,13 @@ class RandomPolicy implements Politica {
 
 note bottom of RandomPolicy
   permitidas() devuelve las sensibilizadas
-  sin cambios; elegir() sortea.
+  sin cambios; elegir() sortea con ThreadLocalRandom.
 end note
 
 class PriorityPolicy implements Politica {
-  - priorityOrder : int[]
+  - politicaAleatoria : RandomPolicy
   - probPrioridad : double
-  - random : Random
-  + PriorityPolicy(priorityOrder: int[], probPrioridad: double)
+  + PriorityPolicy(probPrioridad: double)
   + permitidas(sensibilizadas: boolean[]): boolean[]
   + elegir(candidatas: boolean[]): int
 }
@@ -149,9 +148,9 @@ note bottom of PriorityPolicy
 end note
 
 abstract class Worker implements Runnable {
-  # monitor : MonitorInterface
-  # transitionsSequence : int[]
-  # alphaTimes : long[]
+  - monitor : MonitorInterface
+  - transitionsSequence : int[]
+  - alphaTimes : long[]
   + Worker(monitor: MonitorInterface, transitionsSequence: int[], alphaTimes: long[])
   + run(): void
 }
