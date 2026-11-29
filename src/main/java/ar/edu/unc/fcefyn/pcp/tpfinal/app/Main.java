@@ -42,6 +42,7 @@ public class Main {
         ConfigPagos config = new ConfigPagos(rutaLog);
         // El logger se crea antes del handler para poder cerrarlo si un hilo muere
         Logger logger = new Logger(config.getLogFilePath());
+        logger.setPolitica(politica);
 
         // Si un hilo muere por excepción el programa se detiene y no se queda colgado
         Thread.setDefaultUncaughtExceptionHandler((hilo, error) -> {
@@ -93,6 +94,7 @@ public class Main {
         // Un solo procesamiento del log: validez (exigiendo el total objetivo) + conteos
         InvariantChecker.ResultadoConteo res =
                 InvariantChecker.procesarLog(config.getLogFilePath(), config.getTargetInvariants());
+        logger.escribirInvariantes(res, config.getTargetInvariants());
 
         System.out.println("Red finalizada (T9 == " + config.getTargetInvariants() + "): " + redPetri.isFinished());
         System.out.println("Invariantes de transición válidos: " + res.valido);
