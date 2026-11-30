@@ -1,5 +1,5 @@
 # ProgramacionConCurrenteTP2
-TRABAJO PRACTICO FINAL PROGRAMACION PARALELA Y CONCURRENTE
+TRABAJO PRACTICO FINAL PROGRAMACIÓN CONCURRENTE Y PARALELA
 
 ## Requisitos
 
@@ -35,20 +35,25 @@ y los tiempos se define en `ConfigPagos.java`, y los logs se escriben en `result
 
 ## Tiempos de ejecución
 
-La configuración predeterminada utiliza 100 ms para T2, T3, T7 y T8, y 120 ms para T5.
+La configuración predeterminada utiliza 110 ms para T2, T3, T7 y T8, y 120 ms para T5.
 Cada ejecución completa 200 ciclos y termina los nueve hilos.
 
-Las cuatro corridas documentadas de la versión anterior, con esta configuración, duraron entre 20 y 40 segundos.
-Las mediciones históricas y el análisis están en
+Con esos tiempos, la duración mínima posible de una corrida es de 22 s sea cual sea el reparto entre flujos,
+y las 12 corridas documentadas con la versión actual duraron entre 22,4 y 23,1 s, dentro del rango de 20 a 40 s.
+Las mediciones y el análisis están en
 [resultados/analisis/corridas-temporales.md](resultados/analisis/corridas-temporales.md).
 
 Después de modificar el código o los tiempos, volver a ejecutar `package` para actualizar el JAR.
 
 ## Logs y resultados
 
-Cada corrida genera un archivo en `resultados/logs/`, cuyo nombre incluye la política y la fecha y hora.
+Cada corrida genera tres archivos en `resultados/logs/`. Los tres comparten un identificador que incluye la política y la fecha y hora:
+
+- `ejecucion_<id>.log`: un disparo por línea (`T<t> <timestamp>`). Es el registro que se valida.
+- `ejecucion_<id>_invariantes.log`: llegadas a P9, ciclos completos por tipo con porcentajes, expresiones regulares utilizadas y veredicto.
+- `ejecucion_<id>_politica.log`: una línea por llamada a la política, con las candidatas, la transición elegida y el motivo.
 
 Al finalizar, el programa valida el registro y muestra la cantidad y el porcentaje de pagos
 por flujo, junto con la duración total.
 
-Los logs están ignorados por Git. Conservar los archivos utilizados como evidencia del análisis.
+Los logs están ignorados por Git. Para conservar como evidencia los archivos utilizados en el análisis, copiarlos a `resultados/evidencias/`.

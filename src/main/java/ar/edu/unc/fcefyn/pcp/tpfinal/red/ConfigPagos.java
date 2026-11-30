@@ -57,16 +57,16 @@ public class ConfigPagos {
 
     public ConfigPagos(String logFilePath) {
         this(logFilePath, new long[] {
-            0,    // T0
-            0,    // T1
-            100,      // T2
-            100,   // T3
-            0,    // T4
-            120,  // T5
-            0,    // T6
-            100,   // T7
-            100,   // T8
-            0     // T9
+            0,      // T0
+            0,      // T1
+            110,    // T2
+            110,    // T3
+            0,      // T4
+            120,    // T5
+            0,      // T6
+            110,    // T7
+            110,    // T8
+            0       // T9
         });
     }
 

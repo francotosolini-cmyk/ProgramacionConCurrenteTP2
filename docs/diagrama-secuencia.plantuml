@@ -17,7 +17,11 @@ participant "Logger" as L
 == Disparo en el Monitor ==
 W -> M : fireTransition(t)
 M -> X : adquirir()
-X --> M
+X --> M : true | false (hilo interrumpido)
+note over M, X
+    Si adquirir() devuelve false, fireTransition(t)
+    devuelve false sin entrar al loop y el Worker termina.
+end note
 
 loop Reintenta hasta disparar t o hasta que la red finalice
     M -> R : isFinished()
@@ -50,7 +54,11 @@ loop Reintenta hasta disparar t o hasta que la red finalice
                     otros hilos pueden avanzar mientras espera α.
                 end note
                 T --> M : interrumpido?
-                M -> X : adquirir()
+                M -> X : adquirirParaLimpieza()
+                note over M, X
+                    Espera sin interrupción: el flag y el mutex
+                    quedan consistentes aunque el hilo esté interrumpido.
+                end note
                 X --> M
                 M -> T : limpiarEsperandoVentana(t)
 
@@ -109,12 +117,24 @@ loop Reintenta hasta disparar t o hasta que la red finalice
                                 Main configura T4 como prioritaria.
                             end note
                             P --> M : elegida
-                            M -> M : esperando[elegida]--
-                            M -> C : despertar(elegida)
-                            note over M, C
-                                El mutex NO se libera: pasa directo
-                                al hilo despertado (paso de testigo).
+                            M -> L : logPolitica(wakeable[], elegida)
+                            note right of L
+                                Solo acumula en memoria (sin I/O);
+                                se vuelca a _politica.log en close().
                             end note
+                            M -> M : retirarEspera(elegida)
+                            note over M
+                                Decrementa esperando[elegida] (CAS) si es mayor que 0.
+                            end note
+                            alt retirarEspera == true
+                                M -> C : despertar(elegida)
+                                note over M, C
+                                    El mutex NO se libera: pasa directo
+                                    al hilo despertado (paso de testigo).
+                                end note
+                            else un hilo interrumpido ya retiró su espera
+                                M -> X : liberar()
+                            end
                         else No hay hilos despertables
                             M -> X : liberar()
                         end
@@ -132,19 +152,39 @@ loop Reintenta hasta disparar t o hasta que la red finalice
                 otro hilo ejecute signalNext() o despertarTodos().
             end note
             ... Tiempo después ...
-            C --> M : despertado
+            C --> M : true (despertado) | false (interrumpido)
 
-            M -> R : isFinished()
-            R --> M : finalizada?
+            alt Caso B0: esperar(t) == false (hilo interrumpido)
+                M -> M : retirarEspera(t)
+                opt no pudo retirarla (un signalNext ya la descontó)
+                    M -> C : esperarParaLimpieza(t)
+                    note over M, C
+                        Consume sin interrupción el permiso ya asignado.
+                    end note
+                    opt la red no finalizó
+                        M -> X : liberar()
+                    end
+                end
+                M --> W : false
+                note right of W : El Worker conserva el flag interrupt y termina
 
-            alt Caso B1: la red finalizó (lo despertó despertarTodos())
-                M --> W : false (sale sin tomar el mutex)
-                note right of W : El Worker termina su run()
-            else Caso B2: lo despertó signalNext()
-                note over M
-                    El hilo ya tiene el mutex (paso de testigo).
-                    Vuelve al inicio del loop y reevalúa t.
-                end note
+            else esperar(t) == true
+                M -> R : isFinished()
+                R --> M : finalizada?
+
+                alt Caso B1: la red finalizó (lo despertó despertarTodos())
+                    M --> W : false (sale sin tomar el mutex)
+                    note right of W : El Worker termina su run()
+                else Caso B3: recibió el testigo pero fue interrumpido
+                    M -> X : liberar()
+                    M --> W : false
+                    note right of W : El Worker conserva el flag interrupt y termina
+                else Caso B2: lo despertó signalNext()
+                    note over M
+                        El hilo ya tiene el mutex (paso de testigo).
+                        Vuelve al inicio del loop y reevalúa t.
+                    end note
+                end
             end
         end
     end
