@@ -18,11 +18,11 @@
 
 El trabajo consiste en implementar en Java una simulación concurrente de un sistema de procesamiento de pagos modelado mediante una red de Petri.
 
-La implementación utiliza un monitor que coordina los hilos y protege el marcado de la red. Cada disparo debe respetar la disponibilidad de tokens y conservar los invariantes de plaza. El monitor recibe las solicitudes de los trabajadores y consulta una política para resolver la competencia entre los flujos.
+La implementación utiliza un monitor que coordina los hilos y protege el marcado de la red. Cada disparo debe respetar la disponibilidad de tokens y conservar los invariantes de plaza. El monitor recibe las solicitudes de los trabajadores, controla los tiempos de las transiciones temporales y consulta una política para resolver la competencia entre los flujos.
 
 Se comparan una política aleatoria y una política que favorece el procesamiento de pagos de alto riesgo. Cada ejecución debe completar 200 ciclos de procesamiento, finalizar todos sus hilos y producir un registro que permita verificar los invariantes de transición mediante expresiones regulares.
 
-El análisis incluye la distribución de pagos por flujo y la duración de las ejecuciones con distintas configuraciones temporales.
+El análisis incluye la distribución de pagos por flujo, la duración de las ejecuciones con los tiempos configurados y el registro de las decisiones de la política.
 
 ### 2. Descripción del sistema
 
@@ -87,6 +87,8 @@ Un token en P7 o P8 indica que el recurso correspondiente está libre. Al comenz
 | T9 | Confirmación de salida y retorno a la cola de arribo | P9 | P0 | Inmediata |
 
 T4 adquiere P7 y P8 en el mismo disparo. Esto evita que una operación de alto riesgo retenga uno de esos recursos mientras espera adquirir el otro.
+
+Las transiciones temporales tienen un tiempo mínimo de sensibilización α y no tienen límite superior (β = ∞). Sus valores figuran en la sección 10.1.
 
 #### 3.3. Representación matricial
 
@@ -206,7 +208,9 @@ En PIPE, al dar prioridad a las transiciones inmediatas sobre las temporales, el
 
 *Figura 7. Grafo de 33 estados bajo la semántica GSPN de PIPE.*
 
-En Java se utiliza una prioridad probabilística para favorecer alto riesgo y permitir oportunidades a los otros flujos. Las corridas realizadas muestran participación de los tres flujos con probabilidad 0.8. Esa evidencia experimental no demuestra ausencia de inanición para toda ejecución posible.
+En Java, la política `priority` aplica prioridad estricta a T4: cada vez que T4 es candidata para despertar un hilo, se la elige. T4 solo es candidata cuando está sensibilizada (hay un token en P1 y ambos recursos están libres) y hay un trabajador esperando en ella. Por eso la prioridad no impide que tarjeta y transferencia usen los recursos mientras T4 no puede dispararse.
+
+En las 12 corridas realizadas, los tres flujos procesaron pagos con ambas políticas. Esa evidencia experimental no demuestra ausencia de inanición para toda ejecución posible. Los resultados se analizan en la sección 10.
 
 La simulación incorpora además una condición de cierre. Después de 200 admisiones se impiden nuevos disparos de T0. Al completarse las 200 salidas mediante T9, el monitor despierta a los hilos para que terminen. Este cierre es una restricción de la aplicación sobre la red cíclica.
 
@@ -218,10 +222,10 @@ La implementación se organiza en paquetes que distribuyen las responsabilidades
 |---|---|---|
 | `app` | `Main` | Construir el sistema, iniciar los hilos, esperar su finalización y mostrar los resultados. |
 | `red` | `ConfigPagos`, `RedPetri` | Definir la red, mantener el marcado, comprobar la sensibilización y aplicar los disparos. |
-| `monitor` | `MonitorInterface`, `Monitor`, `Mutex`, `Colas` | Proteger el estado compartido y coordinar las solicitudes de disparo. |
-| `politica` | `Politica`, `RandomPolicy`, `PriorityPolicy` | Determinar qué transiciones se permiten y seleccionar candidatos a despertar. |
+| `monitor` | `MonitorInterface`, `Monitor`, `ControlTemporal`, `Mutex`, `Colas` | Proteger el estado compartido, controlar las ventanas temporales y coordinar las solicitudes de disparo. |
+| `politica` | `Politica`, `RandomPolicy`, `PriorityPolicy` | Seleccionar la transición a despertar entre las candidatas. |
 | `hilos` | `Worker` y sus subclases | Ejecutar repetidamente las secuencias asignadas a cada trabajador. |
-| `registro` | `Logger`, `InvariantChecker` | Registrar los disparos y analizar los ciclos completados. |
+| `registro` | `Logger`, `InvariantChecker` | Registrar los disparos, las llamadas a la política y los invariantes, y analizar los ciclos completados. |
 
 #### 5.1. Configuración de la red
 
@@ -237,7 +241,7 @@ La implementación se organiza en paquetes que distribuyen las responsabilidades
 
 Dispone de constructores que permiten utilizar la configuración predeterminada o proporcionar otra ruta de registro y otros tiempos.
 
-El monitor recibe estos datos a través de `RedPetri` y consulta la política correspondiente. De esta manera, la lógica de sincronización puede operar sin identificar directamente las plazas o transiciones del sistema de pagos.
+`Main` entrega al monitor la red, la política, el registro y los tiempos α obtenidos de `getAlphaTimes()`. De esta manera, la lógica de sincronización puede operar sin identificar directamente las plazas o transiciones del sistema de pagos.
 
 #### 5.2. Estado y dinámica de la red
 
@@ -258,9 +262,9 @@ El monitor recibe estos datos a través de `RedPetri` y consulta la política co
 
 `Main` selecciona la política a partir de los argumentos, prepara la configuración y construye la red, el registro y el monitor.
 
-Después crea los nueve hilos, los inicia y espera su finalización mediante `join()`. Una vez que todos terminaron, cierra el registro y solicita su análisis, exigiendo exactamente 200 ciclos completos.
+Después crea los nueve hilos, los inicia y espera su finalización mediante `join()`. Una vez que todos terminaron, cierra el registro, solicita su análisis exigiendo exactamente 200 ciclos completos y escribe el log de invariantes.
 
-La salida informa los conteos y porcentajes por flujo, la validez del registro y la duración de la simulación. Cada corrida utiliza un archivo cuyo nombre identifica la política, la probabilidad cuando corresponde, y la fecha y hora.
+La salida informa los conteos y porcentajes por flujo, la validez del registro y la duración de la simulación. Cada corrida genera tres archivos cuyo nombre identifica la política y la fecha y hora (sección 9.1).
 
 ![Diagrama de clases](capturas/diagrama-clases.png)
 
@@ -268,73 +272,93 @@ La salida informa los conteos y porcentajes por flujo, la validez del registro y
 
 ### 6. Monitor y sincronización
 
-El monitor concentra las solicitudes de disparo de los trabajadores. Su estado compartido incluye la red, la política y la información de las colas de espera.
+El monitor concentra las solicitudes de disparo de los trabajadores. Su estado compartido incluye la red, la política, el control temporal y la información de las colas de espera.
 
 Implementa `MonitorInterface`, que expone la operación:
 
 boolean fireTransition(int transition)
 
-El método devuelve `true` cuando la transición solicitada se dispara. Devuelve `false` cuando la simulación terminó, indicando al trabajador que debe finalizar.
+El método devuelve `true` cuando la transición solicitada se dispara. Devuelve `false` cuando la simulación terminó o cuando el hilo fue interrumpido, indicando al trabajador que debe finalizar.
 
-El monitor obtiene la cantidad de transiciones desde la red y consulta sus operaciones de sensibilización y disparo. Las decisiones específicas sobre la prioridad de alto riesgo pertenecen a `PriorityPolicy`.
+El monitor obtiene la cantidad de transiciones desde la red y consulta sus operaciones de sensibilización y disparo. Recibe además el vector de tiempos α y delega las ventanas temporales en `ControlTemporal`. La política solo interviene para elegir a quién despertar. La prioridad de alto riesgo pertenece a `PriorityPolicy`.
 
 #### 6.1. Exclusión mutua
 
-La clase `Mutex` utiliza un semáforo binario para controlar el acceso al monitor. Un hilo debe adquirirlo antes de consultar y modificar el estado compartido.
+La clase `Mutex` utiliza un semáforo binario justo (FIFO) para controlar el acceso al monitor. Un hilo debe adquirirlo antes de consultar y modificar el estado compartido.
 
 Bajo esta protección se realizan las siguientes operaciones:
 
 - Comprobar si la simulación terminó.
-- Consultar la sensibilización y las restricciones de la política.
+- Consultar la sensibilización de la transición y el estado de su ventana temporal.
 - Disparar una transición y verificar los invariantes de plaza.
 - Registrar el disparo.
-- Actualizar los contadores de espera y seleccionar al próximo candidato.
+- Actualizar los contadores de espera, consultar a la política y registrar su decisión.
 
-La comprobación y la actualización del marcado quedan dentro de la misma sección crítica. Esto evita que dos hilos decidan utilizar simultáneamente un recurso basándose en el mismo estado anterior.
+La comprobación y la actualización del marcado quedan dentro de la misma sección crítica. Esto evita que dos hilos decidan utilizar simultáneamente un recurso basándose en el mismo estado anterior. Las esperas, tanto temporales como en las colas, se realizan fuera del mutex.
 
 #### 6.2. Espera por transición
 
 `Colas` dispone de un semáforo inicializado en cero por cada transición. Estos semáforos permiten bloquear a los trabajadores que todavía no pueden avanzar.
 
-El monitor mantiene un contador `esperando[t]` por transición. El trabajador se contabiliza antes de ceder el acceso al monitor. Así puede ser seleccionado para despertar incluso si todavía no alcanzó la llamada bloqueante al semáforo.
+El monitor mantiene un contador atómico `esperando[t]` por transición. El trabajador se contabiliza con el mutex tomado y antes de cederlo. Así puede ser seleccionado para despertar incluso si todavía no alcanzó la llamada bloqueante al semáforo.
 
 Si la señal llega antes de que el trabajador se bloquee, el permiso queda disponible en el semáforo y su siguiente adquisición puede continuar.
 
-#### 6.3. Solicitud de un disparo
+Un despertar descuenta la espera con `retirarEspera(t)`, que solo decrementa el contador si es mayor que cero. Así, cuando un hilo interrumpido ya retiró su propia espera, no se despierta a un hilo de más.
+
+#### 6.3. Control temporal
+
+`ControlTemporal` guarda, para cada transición, el instante en que quedó sensibilizada. Después de cada disparo actualiza ese instante en las transiciones que pasaron a estar sensibilizadas y en la disparada, si sigue sensibilizada.
+
+Cuando un trabajador solicita una transición sensibilizada, el control evalúa su ventana:
+
+| Resultado | Condición |
+|---|---|
+| `NO_TEMPORAL` | α = 0: la transición es inmediata. |
+| `ANTES_DE_VENTANA` | El tiempo transcurrido desde la sensibilización es menor que α. |
+| `DENTRO_DE_VENTANA` | Ya transcurrió al menos α. No existe un estado posterior porque β = ∞. |
+
+Si el resultado es `ANTES_DE_VENTANA`, el hilo marca `esperandoVentana[t]`, libera el mutex y duerme el tiempo restante fuera de la sección crítica. Después readquiere el mutex, baja la marca y vuelve a evaluar la transición.
+
+A lo sumo un hilo duerme la ventana de una misma transición. Mientras tanto, los demás hilos que solicitan esa transición la encuentran como no sensibilizada y se anotan en su cola de espera. Además, la transición no es candidata para despertar a nadie.
+
+El tiempo α es un mínimo. Si al volver el hilo debe esperar el mutex o su planificación se demora, la transición se dispara más tarde.
+
+#### 6.4. Solicitud de un disparo
 
 Cuando un trabajador llama a `fireTransition(t)`, el monitor sigue este procedimiento:
 
-1. Adquiere el mutex.
+1. Adquiere el mutex. Si interrumpen al hilo, devuelve `false`.
 2. Comprueba si se completó el objetivo de la simulación. Si terminó, libera el mutex y devuelve `false`.
-3. Obtiene las transiciones sensibilizadas y consulta `politica.permitidas(...)`.
-4. Si la transición solicitada está permitida, ejecuta el disparo y lo registra.
-5. Si todavía no terminó la simulación, busca un candidato para continuar.
-6. Si la transición solicitada debe esperar, incrementa `esperando[t]`, cede el acceso mediante `signalNext()` y espera en la cola de esa transición.
-7. Cuando despierta, comprueba si la red terminó. Si continúa activa, vuelve a evaluar la solicitud dentro del bucle.
+3. Considera que `t` está sensibilizada si la red la tiene sensibilizada y ningún otro hilo duerme su ventana.
+4. Si está sensibilizada pero antes de su ventana, espera como se describió en la sección 6.3 y reevalúa.
+5. Si está sensibilizada y es inmediata o su ventana ya abrió, dispara, actualiza los instantes de sensibilización y registra el disparo. Si ese disparo terminó la simulación, despierta a todos los hilos, libera el mutex y devuelve `true`. En caso contrario, llama a `signalNext()` y devuelve `true`.
+6. Si no está sensibilizada, incrementa `esperando[t]`, libera el mutex y espera en la cola de esa transición.
+7. Cuando despierta, comprueba si la red terminó. Si continúa activa, recibió el testigo y vuelve a evaluar la solicitud dentro del bucle.
 
-La comprobación se repite al despertar. Esto permite aplicar la decisión actual de la política antes de cada disparo.
+El monitor no consulta a la política antes de disparar. La política solo interviene en `signalNext()`, después de un disparo exitoso.
 
-#### 6.4. Selección y paso de testigo
+#### 6.5. Selección y paso de testigo
 
-`signalNext()` obtiene las transiciones sensibilizadas, aplica `permitidas(...)` y filtra el resultado por aquellas que tienen trabajadores esperando.
+`signalNext()` calcula las transiciones candidatas: las que tienen trabajadores esperando, están sensibilizadas y no tienen otro hilo durmiendo su ventana.
 
-Si existen candidatos, llama a `politica.elegir(...)`, descuenta un trabajador del contador de espera y libera un permiso en su cola.
+Si existe al menos una candidata, llama a `politica.elegir(...)` y registra la llamada con `logger.logPolitica(...)`. Después descuenta un trabajador del contador de espera y libera un permiso en la cola de la transición elegida.
 
 El hilo señalizador devuelve el control sin liberar el semáforo global del mutex. El trabajador despertado continúa con el acceso al monitor transferido mediante este protocolo. Mientras tanto, los nuevos hilos que intentan entrar siguen esperando en el mutex.
 
-Este mecanismo se denomina paso de testigo. Si no existen candidatos, `signalNext()` libera el mutex y permite el ingreso de otro trabajador.
+Este mecanismo se denomina paso de testigo. Si no existen candidatas, o si el trabajador elegido ya había retirado su espera por una interrupción, `signalNext()` libera el mutex y permite el ingreso de otro trabajador.
 
-#### 6.5. Esperas temporales y paralelismo
+La política se consulta como máximo una vez por disparo exitoso y solo cuando hay al menos una candidata.
 
-Las esperas temporales se realizan en `Worker`, antes de solicitar el disparo correspondiente. Durante esas esperas, el trabajador está fuera del monitor.
+#### 6.6. Esperas temporales y paralelismo
 
-Por ejemplo, después de T1 el flujo de tarjeta mantiene reservado el gateway mientras espera para completar T2 y T3. En ese intervalo, el trabajador de transferencia puede avanzar utilizando el antifraude.
+Las esperas temporales se realizan en el monitor, pero fuera del mutex. Durante ellas, el hilo que duerme no bloquea a los demás.
 
-Los disparos modifican el marcado bajo exclusión mutua, mientras que las esperas de flujos que utilizan recursos distintos pueden solaparse.
+Por ejemplo, después de T1 el flujo de tarjeta mantiene reservado el gateway mientras se cumplen las ventanas de T2 y T3. En ese intervalo, el trabajador de transferencia puede avanzar utilizando el antifraude.
 
-La implementación utiliza esperas mínimas por etapa. El trabajador espera el tiempo configurado antes de solicitar el disparo; si después debe esperar en el monitor, el tiempo efectivo de la etapa puede ser mayor.
+Los disparos modifican el marcado bajo exclusión mutua, mientras que las esperas de flujos que utilizan recursos distintos pueden solaparse. Alto riesgo, en cambio, mantiene ocupados ambos recursos durante la ventana de T5.
 
-#### 6.6. Cierre de los trabajadores
+#### 6.7. Interrupciones y cierre de los trabajadores
 
 Cuando se alcanza la salida número 200, el monitor libera permisos en todas las colas para despertar a los trabajadores bloqueados y permitir que también avancen los que lleguen tarde a esperar.
 
@@ -342,19 +366,26 @@ Los trabajadores despertados por el cierre reciben `false` y terminan. En este c
 
 Los hilos que todavía esperan en la entrada del monitor adquieren el mutex, detectan la finalización, lo liberan y reciben `false`.
 
+Si un trabajador es interrumpido, el monitor deja consistente su estado según dónde se encuentre el hilo:
+
+- En la entrada del mutex, `adquirir()` devuelve `false` y el hilo sale sin entrar al monitor.
+- Durante la espera de una ventana, readquiere el mutex sin interrupción, baja la marca `esperandoVentana[t]`, conserva la marca de interrupción, libera el mutex y devuelve `false`.
+- En la cola de una transición, retira su espera. Si un `signalNext()` ya la había descontado, consume el permiso asignado y libera el mutex que le habían transferido, salvo que la red haya terminado.
+- Si recibió el testigo pero estaba interrumpido, libera el mutex y devuelve `false`.
+
 Finalmente, `Main` espera a todos mediante `join()` antes de cerrar y analizar el registro.
 
 ![Diagrama de secuencia](capturas/diagrama-secuencia.png)
 
-*Figura 9. Solicitud de disparo, consulta a la política y coordinación mediante paso de testigo.*
+*Figura 9. Solicitud de disparo, control temporal, consulta a la política y coordinación mediante paso de testigo.*
 
 ### 7. Trabajadores y distribución de hilos
 
-`Worker` es una clase abstracta que implementa `Runnable`. Cada trabajador recibe el monitor, una secuencia de transiciones y el arreglo de tiempos.
+`Worker` es una clase abstracta que implementa `Runnable`. Cada trabajador recibe el monitor y una secuencia de transiciones.
 
-En su método `run()`, recorre repetidamente la secuencia asignada. Antes de solicitar una transición temporal, espera el tiempo configurado fuera del monitor. Después llama a `fireTransition(t)`.
+En su método `run()`, recorre repetidamente la secuencia asignada y llama a `fireTransition(t)` para cada transición. Las esperas temporales las gestiona el monitor, no el trabajador.
 
-Si la llamada devuelve `true`, continúa con la siguiente transición. Si devuelve `false`, finaliza su ejecución. Si el trabajador es interrumpido durante una espera temporal, conserva la marca de interrupción y termina.
+Si la llamada devuelve `true`, el trabajador continúa con la siguiente transición. Si devuelve `false`, finaliza su ejecución. El bucle también termina si el hilo está interrumpido.
 
 Un trabajador puede procesar muchas transacciones durante una corrida. Los tokens representan las transacciones y los recursos dentro del modelo, mientras que los hilos ejecutan los segmentos asignados.
 
@@ -371,7 +402,7 @@ La implementación utiliza nueve hilos distribuidos de la siguiente manera:
 | `SalidaWorker` | T9 | 3 |
 | **Total** | | **9** |
 
-Los constructores de las subclases proporcionan la secuencia correspondiente a la clase base. La lógica de repetición, espera temporal y finalización se concentra en `Worker`.
+Los constructores de las subclases proporcionan la secuencia correspondiente a la clase base. La lógica de repetición y finalización se concentra en `Worker`.
 
 ![Distribución de responsabilidades de los hilos](capturas/DiagramaHilos.drawio.png)
 
@@ -391,72 +422,67 @@ Para T0 se adoptan tres trabajadores, tomando como referencia los tres tokens de
 
 La cantidad de hilos indica cuántos trabajadores participan en la ejecución. Los disparos se realizan de a uno bajo la protección del monitor.
 
-El solapamiento se produce durante las esperas temporales fuera de la sección crítica. En particular, tarjeta y transferencia pueden mantener una transacción en proceso cada una. Cuando alto riesgo está en procesamiento, ambos recursos quedan reservados por ese flujo.
+El solapamiento se produce durante las esperas temporales, que el monitor realiza fuera de la sección crítica. En particular, tarjeta y transferencia pueden mantener una transacción en proceso cada una. Cuando alto riesgo está en procesamiento, ambos recursos quedan reservados por ese flujo.
 
 La finalización de cada trabajador depende del valor devuelto por el monitor. Esto permite que todos compartan el mismo criterio de cierre al completarse las 200 transacciones.
 
 ### 8. Políticas de selección
 
-La interfaz `Politica` define dos operaciones:
+La interfaz `Politica` define una única operación:
 
 | Método | Responsabilidad |
 |---|---|
-| `permitidas(sensibilizadas)` | Determinar cuáles de las transiciones sensibilizadas pueden dispararse según la política. |
-| `elegir(candidatas)` | Seleccionar una transición entre las candidatas que tienen trabajadores esperando. |
+| `elegir(candidatas)` | Seleccionar la transición a despertar entre las candidatas. |
 
-El monitor consulta `permitidas(...)` antes de autorizar un disparo. Para seleccionar al próximo trabajador, vuelve a consultar la política y cruza el resultado con las transiciones que tienen hilos esperando.
+Una transición es candidata cuando está sensibilizada, tiene al menos un trabajador esperando y ningún otro hilo duerme su ventana temporal. El monitor invoca la política una sola vez por disparo exitoso, desde `signalNext()`, y solo cuando hay al menos una candidata. La operación devuelve el índice de la transición elegida, o `-1` si no hay candidatas.
 
-Esta separación permite aplicar la prioridad incluso cuando una transición está sensibilizada y su trabajador todavía no llegó a la cola de espera.
+La política no decide si una transición puede dispararse, porque eso lo determinan la red y el control temporal. Solo resuelve a qué trabajador se le pasa el testigo.
 
 #### 8.1. Política aleatoria
 
-`RandomPolicy.permitidas(...)` devuelve una copia del vector recibido, conservando todas las transiciones sensibilizadas.
-
-`elegir(...)` cuenta las candidatas, sortea una posición entre ellas y devuelve el índice de la transición correspondiente. Todas las candidatas de esa llamada tienen la misma probabilidad de ser seleccionadas. Si el conjunto está vacío, devuelve `-1`.
+`RandomPolicy.elegir(...)` cuenta las candidatas, sortea una posición entre ellas y devuelve el índice de la transición correspondiente. Todas las candidatas de esa llamada tienen la misma probabilidad de ser seleccionadas. Si el conjunto está vacío, devuelve `-1`.
 
 El reparto final por flujo depende de los conjuntos de candidatas que aparecen durante la ejecución, de los recursos disponibles, de los tiempos y del orden de llegada de los trabajadores.
 
 #### 8.2. Política priorizada
 
-`PriorityPolicy` recibe una probabilidad entre cero y uno. Cuando T4 está sensibilizada, realiza un sorteo. Si el resultado es menor que la probabilidad configurada, deshabilita T1 y T6 en el vector de transiciones permitidas.
+`PriorityPolicy` recibe por constructor el índice de la transición prioritaria, que `Main` configura en T4. Si esa transición es candidata, la elige siempre. En caso contrario, delega la elección en `RandomPolicy`.
 
-Las restantes transiciones conservan sus valores. Así pueden continuar la admisión, las etapas de procesamiento y la salida de pagos.
+Se trata de una prioridad estricta. No recibe parámetros adicionales y no utiliza probabilidades.
 
-El método `elegir(...)` reutiliza la selección aleatoria de `RandomPolicy` sobre las candidatas que recibe del monitor.
+#### 8.3. Alcance de la prioridad
 
-Con probabilidad 1 se aplica prioridad estricta. Con probabilidad 0 se conservan todas las opciones de entrada. Para las corridas comparativas se utilizó 0.8.
+T4 solo es candidata cuando hay un token en P1, los dos recursos están libres y un trabajador espera en ella. La prioridad ordena únicamente a las candidatas de una misma llamada. No reserva los recursos ni retrasa a T1 y T6 cuando T4 no puede dispararse.
 
-#### 8.3. Motivo de la prioridad probabilística
+En las corridas con `priority`, T4 fue elegida en todas las llamadas en que figuraba como candidata. Sin embargo, la participación de alto riesgo fue solo algo mayor que con `random`, porque T4 pocas veces llegó a ser candidata (sección 10.5).
 
-Con prioridad estricta, cuando existe una transacción en P1 y ambos recursos están libres, T4 desplaza a T1 y T6. T4 toma ambos recursos y T5 los devuelve juntos al terminar.
+#### 8.4. Garantías
 
-Desde el marcado inicial, esta regla permite repetir el flujo de alto riesgo sin dar oportunidades a tarjeta y transferencia. La simulación puede completar los 200 ciclos con esos dos flujos relegados.
-
-La versión probabilística permite que, en algunas consultas, T1 y T6 permanezcan habilitadas aunque T4 también pueda dispararse. En las corridas realizadas con probabilidad 0.8, alto riesgo aumentó su participación y los tres flujos procesaron pagos.
-
-La probabilidad se aplica en cada consulta a `permitidas(...)`. Como el monitor puede consultar varias veces entre disparos, su valor no determina directamente el porcentaje final de pagos de alto riesgo.
-
-#### 8.4. Alcance de la prioridad
-
-La política actúa cuando T4 está sensibilizada. Para ello debe existir un token en P1 y estar disponibles los dos recursos.
-
-Si alguno de los recursos está ocupado, la política conserva las transiciones sensibilizadas. Por lo tanto, su comportamiento favorece alto riesgo cuando puede comenzar y permite que las operaciones en curso terminen y liberen recursos.
-
-Los resultados experimentales permiten evaluar el reparto obtenido en las corridas realizadas. Una probabilidad intermedia permite oportunidades para los demás flujos, pero no garantiza un tiempo máximo de espera ni demuestra ausencia de inanición en toda ejecución posible.
+Con prioridad estricta, si T4 fuera candidata en todas las llamadas, tarjeta y transferencia no recibirían oportunidades. En las corridas realizadas ambos flujos procesaron pagos, pero esa evidencia no garantiza un tiempo máximo de espera ni demuestra ausencia de inanición en toda ejecución posible.
 
 ### 9. Registro y verificación de la ejecución
 
-#### 9.1. Registro de disparos
+#### 9.1. Registros de la ejecución
 
-`Logger` abre un archivo mediante `BufferedWriter` y lo mantiene abierto durante la corrida. Después de cada disparo exitoso, el monitor llama a `logTransition(t)` para escribir la transición y su instante temporal.
+`Logger` abre un archivo mediante `BufferedWriter` y lo mantiene abierto durante la corrida. Después de cada disparo exitoso, el monitor llama a `logTransition(t)` para escribir la transición y su instante temporal. Además, cada vez que consulta a la política, llama a `logPolitica(candidatas, elegida)`, que solo acumula la entrada en memoria.
 
-Durante la ejecución normal, el registro se realiza dentro de la sección crítica del monitor. Esto conserva el orden de los disparos en el archivo.
+Durante la ejecución normal, ambas llamadas se realizan dentro de la sección crítica del monitor. Esto conserva el orden de los eventos. Las entradas de política se vuelcan a disco recién al cerrar el registro, para no alargar la sección crítica.
 
-Cada corrida genera un nombre que identifica la política, la probabilidad cuando corresponde, y la fecha y hora. Por ejemplo:
+Cada corrida genera tres archivos que comparten el identificador `<política>_<fecha y hora>`. Por ejemplo, `ejecucion_priority_2026-11-30_01-07-59-589`:
 
-ejecucion_priority-0.8_2026-11-17_16-25-45-045.log
+| Archivo | Contenido |
+|---|---|
+| `ejecucion_<id>.log` | Una línea por disparo: `T<t> <timestamp en ms>`. Es el registro que analiza `InvariantChecker`. |
+| `ejecucion_<id>_politica.log` | Una línea por llamada a la política: número, instante relativo, hilo, candidatas, transición elegida y motivo. |
+| `ejecucion_<id>_invariantes.log` | Llegadas a P9 en orden, ciclos completos por tipo con sus porcentajes, expresiones regulares utilizadas, cruce de resultados, residuo y veredicto. |
 
-Una vez que terminaron los trabajadores, `Main` cierra el registro para volcar los datos pendientes y comenzar su análisis.
+Por ejemplo, una línea del log de política con prioridad estricta es:
+
+    3  306,465  Tarjeta-0  [T4,T9]  T4  T4 candidata -> prioridad estricta
+
+Indica que el hilo `Tarjeta-0` invocó a la política con T4 y T9 como candidatas y que se eligió T4 porque es la transición prioritaria.
+
+Una vez que terminaron los trabajadores, `Main` cierra el registro, lo que vuelca a disco el log de política. Después analiza el registro de disparos y escribe el log de invariantes.
 
 #### 9.2. Verificación de invariantes de plaza
 
@@ -482,55 +508,66 @@ El procedimiento se repite hasta que ya no puede reducir la secuencia. La corrid
 
 `Main` utiliza `procesarLog(ruta, totalEsperado)` para obtener en una sola operación la validez, los conteos por flujo y las transiciones restantes.
 
+El log de invariantes agrega un cruce de resultados. T3, T5 y T8 depositan un token en P9 y el ciclo se completa con T9. El cruce compara la cantidad de llegadas a P9 de cada tipo con los ciclos que reconocieron las expresiones regulares, y comprueba que no queden tokens pendientes en P9.
+
 #### 9.4. Pruebas y comprobaciones
 
-Las pruebas unitarias del proyecto cubren la dinámica de la red, la conservación de recursos, las políticas y el procesamiento del registro.
+Las pruebas unitarias del proyecto cubren los siguientes aspectos:
 
-Las pruebas de `RandomPolicy` verifican los casos de una candidata, ninguna candidata y varias candidatas, además de la copia del vector de transiciones permitidas.
-
-Las pruebas de `PriorityPolicy` utilizan probabilidades extremas para obtener resultados deterministas. Con probabilidad 1 comprueban el bloqueo de T1 y T6 cuando T4 está sensibilizada. Con probabilidad 0 comprueban que se conservan las opciones habilitadas. También verifican que el vector original permanezca intacto.
-
-Las pruebas del monitor ejercitan la exclusión mutua, la espera y reactivación de trabajadores, y la finalización del sistema.
+| Clase de prueba | Qué comprueba |
+|---|---|
+| `RedPetriTest` | Marcado inicial y sensibilización, los tres ciclos, concurrencia de tarjeta y transferencia, disparo de una transición no sensibilizada y freno de admisiones en 200. |
+| `ControlTemporalTest` | Evaluación de la ventana temporal, actualización de los instantes de sensibilización, marca de espera por transición e interrupción del sueño. |
+| `MonitorTest` | Exclusión mutua, espera y reactivación de trabajadores, finalización del sistema, ventana temporal, un único hilo durmiendo cada ventana, no consultar la política al esperar una ventana e interrupciones en la ventana y en la cola. |
+| `RandomPolicyTest` | Una candidata, ninguna candidata y varias candidatas. |
+| `PriorityPolicyTest` | T4 siempre elegida cuando es candidata, elección entre las restantes cuando no lo es, ausencia de candidatas, índice negativo inválido y prioridad de la transición recibida por constructor. |
+| `InvariantCheckerTest` | Los tres invariantes, ciclos intercalados, secuencias incompletas, transiciones huérfanas, total esperado y porcentajes. |
+| `WorkerTest` | Secuencia de disparos hasta que el monitor devuelve `false` y finalización ante una interrupción. |
+| `LoggerTest` | Construcción por defecto. |
 
 Las corridas completas que se presentan a continuación complementan esas pruebas con ambas políticas, tiempos activados y verificación del registro.
 
 
 ### 10. Resultados y análisis temporal
 
-#### 10.1. Configuraciones utilizadas
+#### 10.1. Configuración utilizada
 
-Se utilizaron dos configuraciones de tiempos para estudiar su efecto sobre la duración y la distribución de pagos.
+Todas las mediciones se realizaron con una única configuración de tiempos, la predeterminada de `ConfigPagos`:
 
-| Transición | Configuración A | Configuración B |
-|---|---:|---:|
-| T2 | 50 ms | 100 ms |
-| T3 | 50 ms | 100 ms |
-| T5 | 120 ms | 120 ms |
-| T7 | 50 ms | 100 ms |
-| T8 | 50 ms | 100 ms |
+| Transición | Tiempo α |
+|---|---:|
+| T2 | 110 ms |
+| T3 | 110 ms |
+| T5 | 120 ms |
+| T7 | 110 ms |
+| T8 | 110 ms |
 
 Las demás transiciones tienen tiempo de espera configurado en cero.
 
-La configuración A se utilizó como punto de partida. Como sus corridas con política aleatoria quedaron por debajo de los 20 segundos, se duplicaron las esperas de tarjeta y transferencia para obtener la configuración B. Esta última quedó como configuración predeterminada.
+Se ejecutaron 6 corridas con cada política. Todas completaron 200 ciclos, validaron el registro y finalizaron los nueve hilos. En todas, el log de invariantes terminó con `Veredicto: OK` y el cruce entre llegadas a P9 y ciclos completos dio `OK`.
 
-Cada combinación de configuración y política se ejecutó dos veces. Todas las corridas completaron 200 ciclos, validaron el registro y finalizaron los nueve hilos.
+Una versión anterior del programa, con prioridad probabilística y otros tiempos, no es comparable con la actual y no se utiliza en este análisis.
 
 #### 10.2. Mediciones
 
-| Configuración | Política | Tarjeta | Alto riesgo | Transferencia | Duración |
-|---|---|---:|---:|---:|---:|
-| A | `random` | 100 | 0 | 100 | 12,581 s |
-| A | `priority 0.8` | 14 | 172 | 14 | 23,348 s |
-| A | `random` | 67 | 66 | 67 | 16,698 s |
-| A | `priority 0.8` | 20 | 160 | 20 | 22,622 s |
-| B | `random` | 67 | 66 | 67 | 23,044 s |
-| B | `priority 0.8` | 18 | 164 | 18 | 24,604 s |
-| B | `random` | 83 | 33 | 84 | 22,581 s |
-| B | `priority 0.8` | 17 | 166 | 17 | 24,594 s |
+La corrida se identifica por su hora de inicio del 30/11/2026. Los identificadores completos de los archivos figuran en `resultados/analisis/corridas-temporales.md`. La duración es el intervalo entre el primer y el último disparo del registro.
 
-Los ocho registros utilizados en las mediciones se incluyen en `resultados/evidencias/`.
-La correspondencia entre cada medición y su archivo está documentada en
-`resultados/analisis/corridas-temporales.md`.
+| Política | Corrida | Tarjeta | Alto riesgo | Transferencia | Duración |
+|---|---|---:|---:|---:|---:|
+| `random` | 01:10:49 | 92 | 15 | 93 | 22,749 s |
+| `random` | 01:12:38 | 77 | 46 | 77 | 22,969 s |
+| `random` | 01:13:13 | 79 | 42 | 79 | 22,930 s |
+| `random` | 01:23:06 | 89 | 21 | 90 | 22,665 s |
+| `random` | 01:23:40 | 92 | 16 | 92 | 22,518 s |
+| `random` | 01:24:08 | 97 | 6 | 97 | 22,403 s |
+| `priority` | 01:07:59 | 83 | 35 | 82 | 23,135 s |
+| `priority` | 01:08:52 | 72 | 56 | 72 | 23,089 s |
+| `priority` | 01:09:49 | 94 | 13 | 93 | 22,724 s |
+| `priority` | 01:19:22 | 88 | 25 | 87 | 22,877 s |
+| `priority` | 01:19:54 | 91 | 17 | 92 | 22,806 s |
+| `priority` | 01:21:30 | 87 | 26 | 87 | 22,799 s |
+
+Los registros de las 12 corridas se conservan en `resultados/evidencias/`.
 
 #### 10.3. Estimación analítica
 
@@ -557,47 +594,53 @@ Se toma el máximo porque tarjeta y transferencia pueden utilizar sus recursos e
 
 Esta estimación utiliza el reparto observado en cada corrida. Permite comprobar la coherencia de la duración medida con los tiempos de ocupación requeridos por esos pagos.
 
-Por ejemplo, en la primera corrida de B con `random`, cada recurso acumuló:
+Por ejemplo, en la primera corrida con `priority`, el gateway acumuló:
 
-67 × 0,200 s + 66 × 0,120 s = 21,32 s
+83 × 0,220 s + 35 × 0,120 s = 22,46 s
 
-La duración medida fue de 23,044 s, aproximadamente 1,72 s por encima del mínimo.
+La duración medida fue de 23,135 s, aproximadamente 0,68 s por encima del mínimo.
+
+Como G + F = 0,22 × (nC + nB) + 0,24 × nR y nC + nB + nR = 200, se cumple:
+
+Tmin ≥ (G + F) / 2 = 22 s + 0,01 s × nR ≥ 22 s
+
+Con los tiempos configurados, la duración de una corrida no puede ser menor que 22 s, cualquiera sea el reparto entre flujos. Con 100 ms en lugar de 110 ms, esa cota sería 20 s + 0,02 s × nR, que coincide con el límite inferior de 20 s cuando no hay pagos de alto riesgo y no deja margen para la coordinación de los hilos. Por ese motivo `ConfigPagos` utiliza 110 ms.
 
 #### 10.4. Comparación de tiempos medios
 
-Se calculó el mínimo estimado de cada corrida y se promediaron los dos resultados de cada combinación.
+Se calculó el mínimo estimado de cada corrida y se promediaron las seis corridas de cada política.
 
-| Configuración | Política | Mínimo estimado medio | Tiempo medido medio | Diferencia |
-|---|---|---:|---:|---:|
-| A | `random` | 12,31 s | 14,64 s | 2,33 s |
-| A | `priority 0.8` | 21,62 s | 22,99 s | 1,37 s |
-| B | `random` | 21,04 s | 22,81 s | 1,77 s |
-| B | `priority 0.8` | 23,30 s | 24,60 s | 1,30 s |
+| Política | Mínimo estimado medio | Duración media | Diferencia media |
+|---|---:|---:|---:|
+| `random` | 22,28 s | 22,71 s | 0,43 s |
+| `priority` | 22,36 s | 22,91 s | 0,55 s |
 
 La duración medida incluye las esperas configuradas, la coordinación de los hilos, el registro y los intervalos en que los recursos quedan libres. Además, la reanudación de un hilo después de una espera depende de la planificación del sistema operativo.
 
-Al pasar de A a B se duplicaron las esperas de tarjeta y transferencia. El tiempo medio aumentó más con `random`, donde esos flujos procesaron una mayor cantidad de pagos.
-
-Las cuatro corridas de B quedaron dentro del rango de 20 a 40 segundos.
+Las 12 corridas duraron entre 22,40 y 23,14 s, de 0,34 a 0,68 s por encima de su mínimo estimado, y todas quedaron dentro del rango de 20 a 40 segundos. Con `priority` la duración media fue algo mayor (22,91 s frente a 22,71 s). Una parte se explica por la cota de la sección 10.3, que crece 0,01 s por cada pago de alto riesgo.
 
 #### 10.5. Efecto de las políticas
 
-Al sumar las dos corridas de cada combinación se obtiene:
+Al sumar las seis corridas de cada política se obtiene:
 
-| Configuración | Política | Tarjeta | Alto riesgo | Transferencia |
-|---|---|---:|---:|---:|
-| A | `random` | 167 (41,75 %) | 66 (16,50 %) | 167 (41,75 %) |
-| A | `priority 0.8` | 34 (8,50 %) | 332 (83,00 %) | 34 (8,50 %) |
-| B | `random` | 150 (37,50 %) | 99 (24,75 %) | 151 (37,75 %) |
-| B | `priority 0.8` | 35 (8,75 %) | 330 (82,50 %) | 35 (8,75 %) |
+| Política | Tarjeta | Alto riesgo | Transferencia |
+|---|---:|---:|---:|
+| `random` | 526 (43,83 %) | 146 (12,17 %) | 528 (44,00 %) |
+| `priority` | 515 (42,92 %) | 172 (14,33 %) | 513 (42,75 %) |
 
-En ambas configuraciones, la política priorizada aumentó la participación de alto riesgo. Con la configuración B pasó del 24,75 % al 82,50 %.
+La prioridad estricta sobre T4 aumentó la participación de alto riesgo del 12,17 % al 14,33 %, una diferencia de 2,17 puntos porcentuales.
 
-Tarjeta y transferencia también procesaron pagos en todas las corridas con prioridad probabilística.
+La variabilidad entre corridas es mucho mayor que esa diferencia. Alto riesgo osciló entre 6 y 46 pagos por corrida con `random` (15, 46, 42, 21, 16, 6) y entre 13 y 56 con `priority` (35, 56, 13, 25, 17, 26). Los rangos se solapan casi por completo. Por eso, con seis corridas por política, estas mediciones muestran una tendencia pero no permiten afirmar que la diferencia sea estadísticamente significativa.
 
-La primera corrida de A con `random` completó 200 ciclos sin utilizar alto riesgo. Las demás corridas aleatorias sí utilizaron ese flujo. Esto muestra la variabilidad del reparto y la importancia de repetir las ejecuciones.
+Tarjeta y transferencia procesaron pagos en las 12 corridas. Su cantidad difirió como máximo en un pago dentro de cada corrida, lo que es coherente con que ambos flujos avancen en paralelo sobre recursos distintos.
 
-Las mediciones se limitan a dos corridas por combinación. Permiten comparar los escenarios ensayados y comprobar el rango temporal en esas ejecuciones, mientras que una caracterización estadística más amplia requeriría más repeticiones.
+#### 10.6. Registro de la política
+
+El log de política permite observar cómo actuó cada política. Con `priority`, T4 figuró como candidata en 172 llamadas y fue elegida en 172: la prioridad estricta se cumplió en todas. Con `random`, T4 figuró como candidata en 262 llamadas y fue elegida en 146 (55,7 %), lo que concuerda con un sorteo entre las candidatas de cada llamada. El promedio fue de 469 llamadas por corrida con `random` y de 482 con `priority`.
+
+La prioridad solo puede actuar cuando T4 llega a ser candidata, y eso ocurrió pocas veces. Tarjeta y transferencia mantienen los recursos ocupados casi todo el tiempo: en la primera corrida con `priority`, el gateway estuvo reservado como mínimo 22,46 s de los 23,14 s de la corrida. Una explicación posible, que estos registros no verifican, es que T3 y T8 se disparan con pocos milisegundos de diferencia. Si T1 o T6 retoma el recurso que acaba de liberarse antes de que se libere el otro, T4 deja de estar sensibilizada.
+
+Las mediciones se limitan a seis corridas por política. Permiten comparar los escenarios ensayados y comprobar el rango temporal en esas ejecuciones, mientras que una caracterización estadística más amplia requeriría más repeticiones.
 
 
 ### 11. Conclusiones y ejecución
@@ -606,13 +649,13 @@ Las mediciones se limitan a dos corridas por combinación. Permiten comparar los
 
 La implementación reproduce la dinámica de la red de Petri mediante trabajadores coordinados por un monitor. La comprobación y el disparo bajo exclusión mutua permiten reservar los recursos de acuerdo con el marcado.
 
-El paso de testigo coordina la continuidad de los trabajadores en espera. Las esperas temporales fuera del monitor permiten el solapamiento de tarjeta y transferencia cuando utilizan recursos distintos.
+El paso de testigo coordina la continuidad de los trabajadores en espera. El monitor gestiona las ventanas temporales con `ControlTemporal`: el hilo que encuentra una transición antes de su ventana duerme fuera del mutex, lo que permite el solapamiento de tarjeta y transferencia cuando utilizan recursos distintos.
 
-Los invariantes de plaza se verifican después de cada disparo. El registro permite comprobar los ciclos completos al finalizar, identificar su distribución por flujo y exigir el total de 200.
+Los invariantes de plaza se verifican después de cada disparo. Los tres registros de cada corrida permiten comprobar los ciclos completos, identificar su distribución por flujo, exigir el total de 200 y revisar cada decisión de la política.
 
-La prioridad probabilística aumentó la participación de alto riesgo en los experimentos y permitió actividad en los otros dos flujos. El reparto observado depende de la política, de los tiempos y de la planificación de los trabajadores.
+La prioridad estricta sobre T4 aumentó la participación de alto riesgo del 12,17 % al 14,33 % en promedio, una diferencia menor que la variabilidad entre corridas. Los registros de política muestran que T4 fue elegida siempre que fue candidata, pero que pocas veces lo fue. El reparto observado depende de la política, de los tiempos y de la planificación de los trabajadores.
 
-La comparación entre configuraciones permitió ajustar las esperas. La configuración B completó las cuatro corridas medidas dentro del rango de 20 a 40 segundos, con registros válidos y todos los hilos terminados.
+Con los tiempos de 110 ms y 120 ms, las 12 corridas medidas duraron entre 22,40 y 23,14 s, dentro del rango de 20 a 40 segundos, con registros válidos y todos los hilos terminados. La estimación analítica respalda que esa duración no depende del reparto entre flujos, ya que no puede ser menor que 22 s.
 
 #### 11.2. Compilación y pruebas
 
@@ -641,24 +684,24 @@ En Linux o macOS:
 En Windows:
 
     java -jar .\target\tpfinal.jar random
-    java -jar .\target\tpfinal.jar priority 0.8
+    java -jar .\target\tpfinal.jar priority
 
 En Linux o macOS:
 
     java -jar target/tpfinal.jar random
-    java -jar target/tpfinal.jar priority 0.8
+    java -jar target/tpfinal.jar priority
 
-Sin argumentos se utiliza `random`. Al indicar `priority` sin una probabilidad, se utiliza 0.8.
+Sin argumentos se utiliza `random`. La política `priority` aplica prioridad estricta a T4 y no recibe parámetros adicionales.
 
 Después de modificar el código o los tiempos es necesario volver a generar el JAR.
 
 #### 11.4. Archivos de resultados
 
-Cada corrida genera un registro en `resultados/logs/`. El nombre contiene la política, la probabilidad cuando corresponde, y la fecha y hora.
+Cada corrida genera tres registros en `resultados/logs/`: el de disparos, el de política y el de invariantes. El nombre contiene la política y la fecha y hora.
 
 El resumen final informa si se alcanzó el objetivo de salidas, la validez del registro, los conteos y porcentajes por flujo y la duración de la ejecución.
 
-Los registros utilizados para el análisis deben conservarse junto con los resultados de las mediciones.
+Git ignora `resultados/logs/`. Los registros utilizados para el análisis deben copiarse a `resultados/evidencias/` y conservarse junto con los resultados de las mediciones.
 
 ### 12. Referencias
 

@@ -12,10 +12,13 @@ note right of Main
   Valida los argumentos antes de crear el Logger.
   Argumentos inválidos: exit 64, sin crear el log.
   Configura T4 como transición prioritaria.
-  Arma el nombre del log con política y fecha.
+  Arma el nombre del log con política y fecha
+  y registra la política en el Logger (setPolitica).
   Pasa alphaTimes al Monitor.
-  Crea 9 hilos (3+1+1+1+3), hace join,
-  cierra el logger y valida el log.
+  Crea 9 hilos (3+1+1+1+3) y hace join.
+  Cierra el logger (se vuelca _politica.log), valida
+  el log con InvariantChecker y escribe _invariantes.log
+  con Logger.escribirInvariantes().
   Exit 2 si el log no es válido; exit 1 si
   un hilo muere (UncaughtExceptionHandler).
 end note
@@ -54,7 +57,9 @@ note bottom of ConfigPagos
   Única clase que conoce la topología concreta
   de la red (matrices, marcado inicial, tiempos α,
   invariantes de plaza).
-  α: T2=T3=T7=T8=100 ms, T5=120 ms; el resto 0.
+  α: T2=T3=T7=T8=110 ms, T5=120 ms; el resto 0.
+  Con esos α la duración mínima de una corrida es
+  de 22 s para cualquier reparto entre flujos (≥ 20 s).
 end note
 
 class RedPetri {
@@ -103,12 +108,13 @@ class Monitor implements MonitorInterface {
   - colas : Colas
   - logger : Logger
   - control : ControlTemporal
-  - esperando : int[]
+  - esperando : AtomicIntegerArray
   + Monitor(redPetri: RedPetri, politica: Politica, logger: Logger)
   + Monitor(redPetri: RedPetri, politica: Politica, logger: Logger, alphaMs: long[])
   + fireTransition(t: int): boolean
   - getWakeableThreads(): boolean[]
   - signalNext(): void
+  - retirarEspera(t: int): boolean
 }
 
 note right of Monitor
@@ -121,12 +127,17 @@ note right of Monitor
   redPetri.isSensitised(t) y !hayAlguienEsperandoVentana(t).
   Si está en ANTES_DE_VENTANA, marca esperandoVentana[t],
   libera el mutex y duerme fuera de la sección crítica,
-  readquiere el mutex, limpia el flag y reevalúa.
+  readquiere el mutex (adquirirParaLimpieza), limpia el
+  flag y reevalúa.
   Si no está sensibilizada (o ventana ocupada), se anota
-  en esperando[t], libera el mutex y duerme en colas.esperar(t).
+  en esperando[t] (contador atómico), libera el mutex y
+  duerme en colas.esperar(t).
   signalNext(): calcula getWakeableThreads() y solo si
-  hay candidatas consulta politica.elegir(), decrementa
-  esperando[] y pasa el testigo; si no, libera el mutex.
+  hay candidatas consulta politica.elegir(), registra la
+  llamada con logger.logPolitica(), retira la espera con
+  retirarEspera() y pasa el testigo; si no, libera el mutex.
+  Un hilo interrumpido sale con false y deja consistentes
+  el mutex, esperando[] y las colas.
   Al finalizar la red invoca colas.despertarTodos().
 end note
 
@@ -161,19 +172,24 @@ end note
 class Mutex {
   - semaforo : Semaphore
   + Mutex()
-  + adquirir(): void
+  + adquirir(): boolean
+  + adquirirParaLimpieza(): void
   + liberar(): void
 }
 
 note bottom of Mutex
   Semaphore(1, fair = true): cola de ingreso FIFO
   y permite pasar el mutex al hilo despertado.
+  adquirir() devuelve false si interrumpen el hilo.
+  adquirirParaLimpieza() espera sin interrupción para
+  restablecer el estado del monitor.
 end note
 
 class Colas {
   - semaforos : Semaphore[]
   + Colas(cantidadTransiciones: int)
-  + esperar(t: int): void
+  + esperar(t: int): boolean
+  + esperarParaLimpieza(t: int): void
   + despertar(t: int): void
   + hayEsperando(t: int): boolean
   + hayEsperando(): boolean
@@ -183,6 +199,9 @@ class Colas {
 
 note bottom of Colas
   Una cola (Semaphore(0, fair)) por transición.
+  esperar() devuelve false si interrumpen el hilo;
+  esperarParaLimpieza() consume, sin interrupción, un
+  permiso que ya había sido asignado a un hilo interrumpido.
   despertarTodos(): release(MAX_VALUE/2) en cada
   cola; se invoca una sola vez, al finalizar la red.
   El Monitor usa su propio contador esperando[]
@@ -273,26 +292,52 @@ NotaHilos .. SalidaWorker
 class Logger {
   - logFilePath : String
   - writer : BufferedWriter
+  - inicioNs : long
+  - inicioMs : long
+  - politica : Politica
+  - entradasPolitica : List<EntradaPolitica>
   # Logger()
   + Logger(logFilePath: String)
+  + setPolitica(politica: Politica): void
   + logTransition(t: int): void
+  + logPolitica(candidatas: boolean[], elegida: int): void
   + close(): void
+  + escribirInvariantes(res: ResultadoConteo, esperado: int): void
   + getLogFilePath(): String
+  - escribirLogPolitica(): void
+  - nombrePolitica(): String
+  - rutaDerivada(sufijo: String): String
+}
+
+class "Logger.EntradaPolitica" as EntradaPolitica <<record>> {
+  + ns : long
+  + hilo : String
+  + candidatas : int
+  + elegida : int
 }
 
 note bottom of Logger
   No es synchronized: el monitor lo llama con el mutex
-  tomado. Escribe "T<t> <timestamp>" por línea.
+  tomado. Genera tres archivos por corrida:
+  - <id>.log: "T<t> <timestamp>" por disparo.
+  - <id>_politica.log: una línea por llamada a la política
+    (instante, hilo, candidatas, elegida y motivo).
+  - <id>_invariantes.log: llegadas a P9, ciclos por tipo,
+    regex, cruce y veredicto.
   writer queda abierto toda la ejecución (abrir/cerrar
-  por disparo alteraría los tiempos); close() lo vacía y
-  cierra al final. El constructor protegido sin argumentos
-  es para dobles de prueba.
+  por disparo alteraría los tiempos). logPolitica() solo
+  acumula en memoria, sin I/O, para no alargar la sección
+  crítica; close() vacía y cierra el writer y vuelca el
+  log de política. escribirInvariantes() se invoca después
+  de close() y de InvariantChecker.procesarLog().
+  El constructor protegido sin argumentos es para dobles
+  de prueba.
 end note
 
 class InvariantChecker {
-  - {static} P_TARJETA : Pattern
-  - {static} P_ALTO_RIESGO : Pattern
-  - {static} P_TRANSFERENCIA : Pattern
+  ~ {static} P_TARJETA : Pattern
+  ~ {static} P_ALTO_RIESGO : Pattern
+  ~ {static} P_TRANSFERENCIA : Pattern
   + {static} verifyTransitionInvariants(logFilePath: String): boolean
   + {static} countByInvariant(logFilePath: String): int[]
   + {static} procesarLog(logFilePath: String): ResultadoConteo
@@ -321,12 +366,14 @@ note bottom of InvariantChecker
   hasta que no quede nada. Es válida si queda vacía,
   hay al menos un invariante y, si se indica, el total
   coincide con totalEsperado (200).
+  Los patrones son de paquete: el Logger los imprime
+  en el log de invariantes.
 end note
 
 ' Relaciones principales
 Monitor "1" --> "1" RedPetri : interactúa con >
 Monitor "1" o-- "1" Politica : consulta en signalNext() >
-Monitor "1" o-- "1" Logger : notifica >
+Monitor "1" o-- "1" Logger : notifica disparos y llamadas a la política >
 Monitor "1" *-- "1" Mutex
 Monitor "1" *-- "1" Colas
 Monitor "1" *-- "1" ControlTemporal
@@ -336,12 +383,18 @@ RedPetri ..> ConfigPagos : lee la configuración
 PriorityPolicy *-- "1" RandomPolicy : delega elegir()
 InvariantChecker +-- ResultadoConteo
 InvariantChecker ..> Logger : lee el archivo que genera
+Logger +-- EntradaPolitica
+Logger ..> Politica : setPolitica(): nombre de la política activa
+Logger ..> PriorityPolicy : obtiene la transición prioritaria
+Logger ..> ResultadoConteo : escribirInvariantes(res)
+Logger ..> InvariantChecker : imprime los patrones regex
+Logger ..> ConfigPagos : usa T3, T5, T8 y T9
 
 Main ..> ConfigPagos : instancia
 Main ..> RedPetri : instancia
 Main ..> Monitor : instancia (pasa alphaTimes)
 Main ..> Politica : elige implementación
-Main ..> Logger : instancia y cierra
+Main ..> Logger : instancia, setPolitica(), cierra y escribirInvariantes()
 Main ..> Worker : crea hilos y hace join
 Main ..> InvariantChecker : invoca post-ejecución
 
