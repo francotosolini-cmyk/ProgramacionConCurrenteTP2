@@ -1,6 +1,6 @@
 @startuml Diagrama de Secuencia - Disparo de Transición
 
-skinparam dpi 150
+skinparam dpi 100
 
 title Diagrama de Secuencia - Disparo de una transición en el Monitor (con ControlTemporal, Política y paso de testigo)
 
@@ -175,11 +175,11 @@ loop Reintenta hasta disparar t o hasta que la red finalice
                 alt Caso B1: la red finalizó (lo despertó despertarTodos())
                     M --> W : false (sale sin tomar el mutex)
                     note right of W : El Worker termina su run()
-                else Caso B3: recibió el testigo pero fue interrumpido
+                else Caso B2: recibió el testigo pero fue interrumpido
                     M -> X : liberar()
                     M --> W : false
                     note right of W : El Worker conserva el flag interrupt y termina
-                else Caso B2: lo despertó signalNext()
+                else Caso B3: lo despertó signalNext()
                     note over M
                         El hilo ya tiene el mutex (paso de testigo).
                         Vuelve al inicio del loop y reevalúa t.
