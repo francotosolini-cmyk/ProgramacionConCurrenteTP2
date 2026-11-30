@@ -182,7 +182,7 @@ La red se dividió en segmentos a partir de los dos casos del enunciado. El conf
 | E: salida        | T9           | Posterior al join en P9           |            P9 ≤ 3            |   3   |
 | **Total**        |              |                                   |                              | **9** |
 
-- **Segmentos B, C y D (Caso 1):** se asigna un hilo por invariante. Un segundo hilo no tendría trabajo, ya que los invariantes de P7 y P8 permiten como máximo una transacción en cada flujo.
+- **Segmentos B, C y D (Caso 1):** se asigna un hilo por invariante. Un segundo hilo no aumenta la capacidad simultánea de ese flujo, limitada por los invariantes de P7 y P8, pero puede quedar esperando y modificar las oportunidades de selección de la política.
 - **Segmento E (Caso 2):** después del join hay un solo camino y P9 puede contener hasta 3 tokens, valor que se alcanza en el grafo de 52 estados, por lo que se asignan 3 hilos a T9. T9 solo requiere un token en P9 para dispararse: el valor 3 es la acumulación máxima posible, no una condición de sincronización.
 - **P1 no agrega hilos:** aunque puede contener hasta 3 tokens, sus transiciones de salida ya están asignadas a los segmentos B, C y D.
 

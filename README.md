@@ -38,8 +38,8 @@ y los tiempos se define en `ConfigPagos.java`, y los logs se escriben en `result
 La configuración predeterminada utiliza 110 ms para T2, T3, T7 y T8, y 120 ms para T5.
 Cada ejecución completa 200 ciclos y termina los nueve hilos.
 
-Con esos tiempos, la duración mínima posible de una corrida es de 22 s sea cual sea el reparto entre flujos,
-y las 12 corridas documentadas con la versión actual duraron entre 22,4 y 23,1 s, dentro del rango de 20 a 40 s.
+Con esos tiempos, toda corrida tiene una cota inferior de 22 s, sea cual sea el reparto entre flujos,
+y las 12 corridas iniciales con la configuración predeterminada duraron entre 22,4 y 23,1 s, dentro del rango de 20 a 40 s.
 Las mediciones y el análisis están en
 [resultados/analisis/corridas-temporales.md](resultados/analisis/corridas-temporales.md).
 

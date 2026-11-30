@@ -523,7 +523,7 @@ Las pruebas unitarias del proyecto cubren los siguientes aspectos:
 | `PriorityPolicyTest` | T4 siempre elegida cuando es candidata, elección entre las restantes cuando no lo es, ausencia de candidatas, índice negativo inválido y prioridad de la transición recibida por constructor. |
 | `InvariantCheckerTest` | Los tres invariantes, ciclos intercalados, secuencias incompletas, transiciones huérfanas, total esperado y porcentajes. |
 | `WorkerTest` | Secuencia de disparos hasta que el monitor devuelve `false` y finalización ante una interrupción. |
-| `LoggerTest` | Construcción por defecto. |
+| `LoggerTest` | Construcción por defecto, escritura ordenada de transiciones con timestamps y distinción entre llegada a P9 y ciclo completo, con y sin T9. |
 
 Las corridas completas que se presentan a continuación complementan esas pruebas con ambas políticas, tiempos activados y verificación del registro.
 
@@ -532,7 +532,7 @@ Las corridas completas que se presentan a continuación complementan esas prueba
 
 #### 10.1. Configuración utilizada
 
-Todas las mediciones se realizaron con una única configuración de tiempos, la predeterminada de `ConfigPagos`:
+Las doce corridas iniciales se realizaron con la configuración predeterminada de `ConfigPagos`:
 
 | Transición | Tiempo α |
 |---|---:|
@@ -640,7 +640,29 @@ El log de política permite observar cómo actuó cada política. Con `priority`
 
 La prioridad solo puede actuar cuando T4 llega a ser candidata, y eso ocurrió pocas veces. Tarjeta y transferencia mantienen los recursos ocupados casi todo el tiempo: en la primera corrida con `priority`, el gateway estuvo reservado como mínimo 22,46 s de los 23,14 s de la corrida. Una explicación posible, que estos registros no verifican, es que T3 y T8 se disparan con pocos milisegundos de diferencia. Si T1 o T6 retoma el recurso que acaba de liberarse antes de que se libere el otro, T4 deja de estar sensibilizada.
 
-Las mediciones se limitan a seis corridas por política. Permiten comparar los escenarios ensayados y comprobar el rango temporal en esas ejecuciones, mientras que una caracterización estadística más amplia requeriría más repeticiones.
+Las mediciones iniciales se limitan a seis corridas por política. Permiten comparar los escenarios ensayados y comprobar el rango temporal en esas ejecuciones, mientras que una caracterización estadística más amplia requeriría más repeticiones.
+
+
+#### 10.7. Comparación al variar los tiempos
+
+Se realizaron doce corridas adicionales sobre el commit `4cf57f9`, tres por política y configuración, manteniendo los nueve trabajadores, los 200 ciclos y el resto del programa. Se comparó la configuración predeterminada (`base-110`) con una copia aislada donde únicamente T8 pasó de 110 a 150 ms (`t8-150`). T2, T3 y T7 permanecieron en 110 ms y T5 en 120 ms. El proyecto conserva su configuración predeterminada.
+
+Se volvió a medir la base en la misma sesión. Las corridas fueron secuenciales y el orden de configuraciones y políticas se alternó entre repeticiones. La duración corresponde al primer y último disparo del log, igual que en la sección 10.2.
+
+| Configuración | Política | Duración media | Cota analítica media | Diferencia media | Alto riesgo (sobre 600) |
+|---|---|---:|---:|---:|---:|
+| `base-110` | `random` | 23,98 s | 22,57 s | 1,41 s | 159 (26,50 %) |
+| `base-110` | `priority` | 24,19 s | 22,43 s | 1,76 s | 117 (19,50 %) |
+| `t8-150` | `random` | 25,65 s | 24,08 s | 1,57 s | 17 (2,83 %) |
+| `t8-150` | `priority` | 25,50 s | 24,10 s | 1,40 s | 11 (1,83 %) |
+
+Para la cota se utilizó `G = 0,220 × nC + 0,120 × nR`. El antifraude requiere `F = 0,220 × nB + 0,120 × nR` en la base y `F = 0,260 × nB + 0,120 × nR` en la variante. La cota de cada corrida es `máximo(G, F)` y la tabla promedia las tres cotas de cada combinación.
+
+Al aumentar únicamente T8, la duración media aumentó 1,68 s con `random` y 1,31 s con `priority`. Cada transferencia requiere 40 ms adicionales de ocupación mínima del antifraude, pero tarjeta puede seguir avanzando con el gateway. Por eso no corresponde sumar 40 ms por cada transferencia directamente a la duración total: también cambia el reparto y se solapan los dos flujos.
+
+En ambas configuraciones de esta muestra, `priority` tuvo menos pagos de alto riesgo que `random`, aunque eligió T4 siempre que fue candidata. La cantidad de oportunidades de selección también varió entre corridas: la prioridad no garantiza un porcentaje fijo de los 200 pagos. Los resultados corresponden a tres repeticiones por combinación y no demuestran un reparto determinista ni una diferencia estadísticamente significativa entre políticas.
+
+Las doce ejecuciones completaron 200 ciclos, validaron los registros y finalizaron los nueve trabajadores. Duraron entre 23,936 y 25,948 s. Los resultados individuales y la distribución por flujo están en la comparación adicional de `resultados/analisis/corridas-temporales.md`; los registros, salidas y parámetros de reproducción se conservan en `resultados/evidencias/comparacion-tiempos-2026-11-30/`.
 
 
 ### 11. Conclusiones y ejecución
@@ -653,9 +675,9 @@ El paso de testigo coordina la continuidad de los trabajadores en espera. El mon
 
 Los invariantes de plaza se verifican después de cada disparo. Los tres registros de cada corrida permiten comprobar los ciclos completos, identificar su distribución por flujo, exigir el total de 200 y revisar cada decisión de la política.
 
-La prioridad estricta sobre T4 aumentó la participación de alto riesgo del 12,17 % al 14,33 % en promedio, una diferencia menor que la variabilidad entre corridas. Los registros de política muestran que T4 fue elegida siempre que fue candidata, pero que pocas veces lo fue. El reparto observado depende de la política, de los tiempos y de la planificación de los trabajadores.
+En las doce corridas iniciales, la prioridad estricta sobre T4 aumentó la participación de alto riesgo del 12,17 % al 14,33 % en promedio, una diferencia menor que la variabilidad entre corridas. Los registros de política muestran que T4 fue elegida siempre que fue candidata, pero que pocas veces lo fue. El reparto observado depende de la política, de los tiempos y de la planificación de los trabajadores.
 
-Con los tiempos de 110 ms y 120 ms, las 12 corridas medidas duraron entre 22,40 y 23,14 s, dentro del rango de 20 a 40 segundos, con registros válidos y todos los hilos terminados. La estimación analítica respalda que esa duración no depende del reparto entre flujos, ya que no puede ser menor que 22 s.
+Con los tiempos de 110 ms y 120 ms, las 12 corridas iniciales duraron entre 22,40 y 23,14 s, dentro del rango de 20 a 40 segundos, con registros válidos y todos los hilos terminados. La estimación analítica establece una cota inferior de 22 s válida para cualquier reparto entre flujos; la duración concreta sí depende del reparto y de la ejecución.
 
 #### 11.2. Compilación y pruebas
 
