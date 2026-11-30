@@ -1,7 +1,7 @@
-Red finalizada (T9 == 200): true
-Invariantes de transición válidos: true
-Distribución por invariante (total 200):
-  Tarjeta       = 105 ( 52,50%)
-  Alto Riesgo   =   4 (  2,00%)
-  Transferencia =  91 ( 45,50%)
-Todos los 9 hilos terminaron en 25284 ms.
+Red finalizada (T9 == 200): true
+Invariantes de transición válidos: true
+Distribución por invariante (total 200):
+  Tarjeta       = 105 ( 52,50%)
+  Alto Riesgo   =   4 (  2,00%)
+  Transferencia =  91 ( 45,50%)
+Todos los 9 hilos terminaron en 25284 ms.
