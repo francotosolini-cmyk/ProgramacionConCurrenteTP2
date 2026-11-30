@@ -1,0 +1,584 @@
+# Log de política - ejecucion_priority_2026-11-30_11-50-59-290.log
+# Política: PriorityPolicy (prioritaria T4) | llamadas: 581 | t_rel en ms desde el inicio del Logger
+#      n    t_rel_ms  hilo              candidatas              elegida  motivo
+       1     271,308  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+       2     272,355  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+       3     272,994  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+       4     273,305  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+       5     273,646  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+       6     393,998  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+       7     394,138  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+       8     394,289  Salida-2          [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+       9     394,392  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      10     637,442  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      11     637,555  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      12     637,799  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      13     637,959  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      14     638,119  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      15     765,892  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+      16     766,000  Salida-2          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+      17     766,214  Tarjeta-0         [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+      18     766,556  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+      19     999,535  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      20     999,753  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      21    1000,048  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      22    1000,202  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      23    1000,337  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      24    1132,135  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+      25    1132,367  Salida-2          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+      26    1132,604  Tarjeta-0         [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+      27    1132,805  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+      28    1365,232  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      29    1365,591  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      30    1366,428  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      31    1366,801  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      32    1367,173  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      33    1488,065  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+      34    1488,376  Salida-2          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+      35    1488,596  Tarjeta-0         [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+      36    1488,874  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+      37    1714,408  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      38    1714,857  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      39    1715,646  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      40    1715,963  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      41    1716,182  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      42    1837,492  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+      43    1837,834  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+      44    1838,156  Salida-2          [T0,T1]                 T0       T4 no candidata -> aleatoria entre 2
+      45    1838,434  Admision-2        [T1]                    T1       T4 no candidata -> aleatoria entre 1
+      46    2064,071  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      47    2064,268  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      48    2064,571  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      49    2064,683  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      50    2064,812  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      51    2189,390  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+      52    2189,588  Salida-2          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+      53    2189,687  Tarjeta-0         [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+      54    2189,778  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      55    2430,225  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      56    2430,673  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      57    2431,240  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      58    2431,464  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      59    2431,682  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      60    2559,339  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+      61    2559,674  Salida-2          [T0,T1,T6]              T0       T4 no candidata -> aleatoria entre 3
+      62    2560,026  Admision-2        [T1,T6]                 T1       T4 no candidata -> aleatoria entre 2
+      63    2560,287  Tarjeta-0         [T6]                    T6       T4 no candidata -> aleatoria entre 1
+      64    2791,406  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      65    2791,776  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      66    2792,368  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      67    2792,646  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      68    2792,930  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      69    2913,171  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+      70    2913,416  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+      71    2913,523  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      72    2913,620  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      73    3137,629  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      74    3137,796  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      75    3138,091  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      76    3138,232  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      77    3138,360  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      78    3261,653  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+      79    3261,784  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+      80    3261,879  Salida-2          [T0,T1]                 T0       T4 no candidata -> aleatoria entre 2
+      81    3262,000  Admision-2        [T1]                    T1       T4 no candidata -> aleatoria entre 1
+      82    3493,261  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      83    3493,536  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      84    3493,997  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      85    3494,255  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      86    3494,531  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      87    3623,238  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+      88    3623,499  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+      89    3623,699  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      90    3623,928  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      91    3853,259  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      92    3853,425  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      93    3853,622  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+      94    3853,761  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+      95    3853,846  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+      96    3979,129  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+      97    3979,805  Salida-2          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+      98    3980,096  Transferencia-0   [T0,T1]                 T0       T4 no candidata -> aleatoria entre 2
+      99    3980,166  Admision-2        [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     100    4212,833  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     101    4212,974  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     102    4213,169  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     103    4213,248  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     104    4213,315  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     105    4345,862  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     106    4346,273  Salida-2          [T0,T1,T6]              T0       T4 no candidata -> aleatoria entre 3
+     107    4346,565  Admision-2        [T1,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     108    4346,772  Transferencia-0   [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     109    4576,774  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     110    4577,089  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     111    4577,518  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     112    4577,673  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     113    4577,839  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     114    4711,450  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     115    4711,820  Salida-2          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     116    4712,043  Tarjeta-0         [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     117    4712,274  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     118    4942,810  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     119    4942,910  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     120    4943,121  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     121    4943,219  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     122    4943,344  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     123    5064,195  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     124    5064,386  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     125    5064,575  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     126    5064,748  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     127    5295,373  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     128    5295,768  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     129    5296,328  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     130    5296,545  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     131    5296,784  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     132    5428,085  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     133    5428,419  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     134    5428,761  Salida-2          [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     135    5428,935  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     136    5659,403  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     137    5659,728  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     138    5660,085  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     139    5660,259  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     140    5660,474  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     141    5793,016  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     142    5793,313  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     143    5793,619  Salida-2          [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     144    5793,977  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     145    6027,317  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     146    6027,460  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     147    6027,612  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     148    6027,720  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     149    6027,814  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     150    6159,315  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     151    6159,396  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     152    6159,436  Salida-2          [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     153    6159,494  Admision-2        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     154    6388,474  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     155    6388,621  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     156    6388,806  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     157    6388,885  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     158    6388,962  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     159    6509,560  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     160    6509,926  Salida-2          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+     161    6510,026  Transferencia-0   [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     162    6510,290  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     163    6740,746  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     164    6740,831  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     165    6740,939  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     166    6740,984  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     167    6741,038  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     168    6872,430  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     169    6872,552  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     170    6872,642  Salida-2          [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     171    6872,689  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     172    7102,334  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     173    7102,425  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     174    7103,647  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     175    7103,729  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     176    7342,961  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     177    7343,233  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     178    7343,545  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     179    7343,638  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     180    7343,717  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     181    7471,461  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     182    7471,737  Salida-1          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+     183    7471,873  Transferencia-0   [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     184    7471,978  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     185    7708,309  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     186    7708,539  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     187    7708,845  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     188    7709,025  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     189    7709,162  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     190    7836,643  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     191    7836,857  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     192    7836,965  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     193    7837,100  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     194    8073,941  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     195    8074,021  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     196    8074,092  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     197    8074,129  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     198    8074,179  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     199    8199,098  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     200    8199,185  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     201    8199,237  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     202    8199,278  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     203    8423,434  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     204    8423,636  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     205    8423,928  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     206    8424,040  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     207    8424,161  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     208    8556,391  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     209    8556,626  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     210    8556,746  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     211    8556,864  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     212    8792,821  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     213    8792,975  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     214    8793,227  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     215    8793,315  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     216    8793,397  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     217    8921,595  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     218    8921,818  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     219    8922,057  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     220    8922,249  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     221    9155,767  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     222    9155,997  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     223    9156,227  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     224    9156,338  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     225    9156,448  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     226    9292,111  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     227    9292,236  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     228    9292,361  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     229    9292,472  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     230    9522,233  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     231    9522,366  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     232    9522,510  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     233    9522,627  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     234    9522,744  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     235    9653,321  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     236    9653,532  Salida-1          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     237    9653,690  Tarjeta-0         [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     238    9653,976  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     239    9885,651  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     240    9885,781  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     241    9885,903  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     242    9885,931  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     243    9885,965  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     244   10007,926  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     245   10008,097  Salida-1          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     246   10008,198  Tarjeta-0         [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     247   10008,374  Admision-1        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     248   10238,877  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     249   10239,035  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     250   10239,195  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     251   10239,267  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     252   10239,360  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     253   10370,345  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     254   10370,513  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     255   10370,639  Salida-1          [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     256   10370,799  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     257   10604,039  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     258   10604,210  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     259   10604,376  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     260   10604,450  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     261   10604,527  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     262   10725,293  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     263   10725,338  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     264   10725,368  Salida-1          [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     265   10725,392  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     266   10955,506  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     267   10955,635  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     268   10955,740  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     269   10955,781  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     270   10955,867  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     271   11089,638  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     272   11089,736  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     273   11089,804  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     274   11089,858  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     275   11313,630  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     276   11313,788  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     277   11313,975  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     278   11314,166  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     279   11314,287  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     280   11444,792  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     281   11444,884  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     282   11444,948  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     283   11445,002  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     284   11676,038  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     285   11676,195  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     286   11676,393  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     287   11678,115  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     288   11678,341  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     289   11797,185  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     290   11797,343  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     291   11797,526  Salida-1          [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     292   11797,618  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     293   12024,572  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     294   12024,820  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     295   12025,495  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     296   12025,642  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     297   12251,968  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     298   12252,058  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     299   12252,152  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     300   12252,209  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     301   12252,256  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     302   12385,150  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     303   12385,302  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     304   12385,477  Salida-0          [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     305   12385,604  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     306   12623,393  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     307   12623,461  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     308   12623,580  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     309   12623,659  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     310   12623,770  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     311   12756,704  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     312   12756,817  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     313   12756,930  Salida-0          [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     314   12757,018  Admision-0        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     315   12988,414  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     316   12988,504  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     317   12988,879  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     318   12989,049  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     319   13229,050  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     320   13229,114  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     321   13229,240  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     322   13229,279  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     323   13229,318  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     324   13353,045  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     325   13353,104  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     326   13353,135  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     327   13353,178  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     328   13599,024  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     329   13599,176  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     330   13599,361  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     331   13599,446  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     332   13599,554  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     333   13721,406  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     334   13721,624  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     335   13721,746  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     336   13721,861  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     337   13952,165  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     338   13952,323  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     339   13952,541  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     340   13952,672  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     341   13952,801  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     342   14086,698  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     343   14086,928  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     344   14087,133  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     345   14087,997  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     346   14309,028  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     347   14309,150  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     348   14309,396  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     349   14309,483  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     350   14309,564  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     351   14444,061  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     352   14444,262  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     353   14444,482  Salida-2          [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     354   14444,579  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     355   14675,113  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     356   14675,162  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     357   14675,276  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     358   14675,332  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     359   14675,386  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     360   14806,582  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     361   14806,644  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     362   14806,684  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     363   14806,725  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     364   15041,766  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     365   15041,834  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     366   15041,934  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     367   15041,968  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     368   15042,036  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     369   15172,463  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     370   15172,528  Salida-2          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+     371   15172,571  Transferencia-0   [T0,T1]                 T0       T4 no candidata -> aleatoria entre 2
+     372   15172,608  Admision-2        [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     373   15406,989  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     374   15407,046  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     375   15407,105  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     376   15407,159  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     377   15407,200  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     378   15531,473  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     379   15531,678  Salida-2          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     380   15531,764  Tarjeta-0         [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     381   15531,882  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     382   15769,338  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     383   15769,418  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     384   15769,591  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     385   15769,665  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     386   15769,738  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     387   15891,299  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     388   15891,575  Salida-2          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+     389   15891,644  Transferencia-0   [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     390   15891,715  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     391   16119,429  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     392   16119,504  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     393   16119,969  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     394   16120,047  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     395   16120,133  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     396   16252,247  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     397   16252,324  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     398   16252,390  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     399   16252,470  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     400   16485,366  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     401   16485,444  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     402   16485,712  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     403   16485,781  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     404   16708,322  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     405   16708,447  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     406   16708,576  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     407   16708,638  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     408   16708,720  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     409   16835,165  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     410   16835,247  Salida-1          [T0,T1,T6]              T0       T4 no candidata -> aleatoria entre 3
+     411   16835,312  Admision-1        [T1,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     412   16835,412  Transferencia-0   [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     413   17067,328  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     414   17067,395  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     415   17067,527  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     416   17067,595  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     417   17067,642  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     418   17201,043  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     419   17201,097  Salida-1          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+     420   17201,126  Transferencia-0   [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     421   17201,148  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     422   17435,496  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     423   17435,663  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     424   17435,894  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     425   17435,989  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     426   17436,089  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     427   17568,153  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     428   17568,271  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     429   17568,360  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     430   17568,502  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     431   17815,540  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     432   17815,602  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     433   17815,662  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     434   17815,685  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     435   17815,710  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     436   17937,298  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     437   17937,357  Transferencia-0   [T1,T9]                 T1       T4 no candidata -> aleatoria entre 2
+     438   17937,396  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     439   17937,447  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     440   18165,638  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     441   18165,696  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     442   18165,777  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     443   18165,811  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     444   18165,842  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     445   18287,513  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     446   18287,567  Salida-1          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     447   18287,591  Tarjeta-0         [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     448   18287,625  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     449   18522,006  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     450   18522,071  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     451   18522,157  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     452   18522,200  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     453   18522,252  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     454   18650,474  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     455   18650,550  Salida-1          [T0,T1,T6]              T0       T4 no candidata -> aleatoria entre 3
+     456   18650,615  Admision-1        [T1,T6]                 T1       T4 no candidata -> aleatoria entre 2
+     457   18650,641  Tarjeta-0         [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     458   18885,691  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     459   18885,775  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     460   18885,891  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     461   18885,927  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     462   19116,139  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     463   19116,304  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     464   19116,576  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     465   19116,680  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     466   19116,862  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     467   19238,064  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     468   19238,157  Salida-0          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     469   19238,206  Tarjeta-0         [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     470   19238,272  Admision-0        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     471   19468,885  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     472   19468,949  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     473   19469,036  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     474   19469,076  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     475   19469,125  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     476   19600,707  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     477   19600,763  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     478   19600,816  Salida-0          [T0,T1]                 T0       T4 no candidata -> aleatoria entre 2
+     479   19600,900  Admision-0        [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     480   19837,741  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     481   19837,800  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     482   19838,032  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     483   19838,089  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     484   19838,170  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     485   19969,114  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     486   19969,177  Salida-0          [T0,T1,T6]              T0       T4 no candidata -> aleatoria entre 3
+     487   19969,222  Admision-0        [T1,T6]                 T1       T4 no candidata -> aleatoria entre 2
+     488   19969,258  Tarjeta-0         [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     489   20198,965  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     490   20199,039  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     491   20199,279  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     492   20199,322  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     493   20432,006  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     494   20432,066  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     495   20432,138  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     496   20432,173  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     497   20432,197  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     498   20562,781  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     499   20562,861  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     500   20562,930  Salida-2          [T0,T1]                 T0       T4 no candidata -> aleatoria entre 2
+     501   20562,981  Admision-2        [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     502   20799,077  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     503   20799,240  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     504   20799,587  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     505   20799,685  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     506   21036,016  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     507   21036,071  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     508   21036,154  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     509   21036,182  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     510   21036,217  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     511   21166,916  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     512   21166,966  Salida-1          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     513   21166,998  Tarjeta-0         [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     514   21167,025  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     515   21403,218  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     516   21403,323  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     517   21403,504  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     518   21403,578  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     519   21403,648  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     520   21537,715  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     521   21537,793  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     522   21537,857  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     523   21537,915  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     524   21766,369  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     525   21766,433  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     526   21766,518  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     527   21766,547  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     528   21766,621  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     529   21894,102  AltoRiesgo-0      [T1,T6,T9]              T6       T4 no candidata -> aleatoria entre 3
+     530   21894,238  Transferencia-0   [T1,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     531   21894,336  Salida-1          [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     532   21894,382  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     533   22133,344  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     534   22133,392  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     535   22133,443  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     536   22133,467  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     537   22133,488  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     538   22261,767  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     539   22261,844  Tarjeta-0         [T6,T9]                 T6       T4 no candidata -> aleatoria entre 2
+     540   22261,978  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     541   22262,051  Salida-1          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     542   22493,342  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     543   22493,490  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     544   22493,712  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     545   22493,789  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     546   22493,903  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     547   22616,618  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     548   22616,700  Salida-1          [T0,T1,T6]              T1       T4 no candidata -> aleatoria entre 3
+     549   22616,737  Tarjeta-0         [T0,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     550   22616,791  Transferencia-0   [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     551   22851,940  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     552   22852,001  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     553   22852,078  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     554   22852,110  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     555   22852,146  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     556   22983,067  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     557   22983,176  Salida-1          [T0,T1,T6]              T0       T4 no candidata -> aleatoria entre 3
+     558   22983,226  Admision-1        [T1,T6]                 T6       T4 no candidata -> aleatoria entre 2
+     559   22983,254  Transferencia-0   [T1]                    T1       T4 no candidata -> aleatoria entre 1
+     560   23224,746  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     561   23224,790  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     562   23224,846  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     563   23224,864  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     564   23224,886  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     565   23349,069  AltoRiesgo-0      [T1,T6,T9]              T9       T4 no candidata -> aleatoria entre 3
+     566   23349,144  Salida-1          [T0,T1,T6]              T6       T4 no candidata -> aleatoria entre 3
+     567   23349,175  Transferencia-0   [T0,T1]                 T1       T4 no candidata -> aleatoria entre 2
+     568   23349,202  Tarjeta-0         [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     569   23582,416  Tarjeta-0         [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     570   23582,471  Salida-2          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     571   23582,573  Transferencia-0   [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     572   23582,628  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     573   23582,680  Salida-0          [T0]                    T0       T4 no candidata -> aleatoria entre 1
+     574   23716,577  AltoRiesgo-0      [T1,T6,T9]              T1       T4 no candidata -> aleatoria entre 3
+     575   23716,670  Tarjeta-0         [T6,T9]                 T9       T4 no candidata -> aleatoria entre 2
+     576   23716,737  Salida-1          [T0,T6]                 T0       T4 no candidata -> aleatoria entre 2
+     577   23717,169  Admision-1        [T6]                    T6       T4 no candidata -> aleatoria entre 1
+     578   23946,178  Transferencia-0   [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     579   23946,505  Tarjeta-0         [T4,T9]                 T4       T4 candidata -> prioridad estricta
+     580   23946,626  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
+     581   24076,484  AltoRiesgo-0      [T9]                    T9       T4 no candidata -> aleatoria entre 1
