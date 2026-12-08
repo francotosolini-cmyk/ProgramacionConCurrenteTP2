@@ -1,0 +1,66 @@
+USO DE ReScript.java (Verificador independiente de T-Invariantes)
+=================================================================
+
+REQUISITO PREVIO
+----------------
+- Tener instalado JDK 21 o superior (verificar con: java -version).
+- El archivo ReScript.java es independiente: podés copiarlo a cualquier
+  carpeta fuera del proyecto y va a funcionar igual.
+
+
+OPCION 1: EJECUTAR DIRECTO (sin compilar manualmente)
+-----------------------------------------------------
+1) Analizar cualquier archivo de log (sin exigir un total fijo):
+
+   java ReScript.java ruta\al\archivo.log
+
+   Ejemplo con el log en resultados\logs:
+   java ReScript.java resultados\logs\ejecucion.log
+
+   Ejemplo con una evidencia del repo:
+   java ReScript.java resultados\evidencias\ejecucion_random_2026-11-30_01-10-49-313.log
+
+2) Exigir un total esperado de invariantes completos (ej. 200 como en el TP):
+
+   java ReScript.java resultados\logs\ejecucion.log 200
+
+3) Sin argumentos (te pide la ruta del archivo por teclado):
+
+   java ReScript.java
+
+
+OPCION 2: COMPILAR UNA VEZ Y EJECUTAR (mas rapido para usos repetidos)
+----------------------------------------------------------------------
+  javac ReScript.java
+  java ReScript ruta\al\archivo.log
+  java ReScript ruta\al\archivo.log 200
+
+
+QUE ARCHIVO PASARLE
+-------------------
+- Pasarle un ARCHIVO .log concreto (no una carpeta).
+- De las corridas nuevas del TP, usar el log principal de disparos:
+    ejecucion_<politica>_<fecha>.log
+- NO pasarle "*_invariantes.log" ni "*_politica.log", porque contienen
+  texto y regex con menciones a T0..T9 que no son disparos de la traza.
+
+
+QUE MUESTRA EL REPORTE
+----------------------
+- Si la red finalizo (T9 == total esperado, si se indico) y si los
+  invariantes son validos.
+- Errores detectados: log vacio, total distinto al esperado, transiciones
+  sin reducir (residuo) o transiciones fuera de T0..T9.
+- Distribucion y porcentajes por invariante (Tarjeta, Alto Riesgo, Transferencia).
+- Cantidad total de disparos y conteo individual de T0 a T9.
+- Finalizaciones de rama (T3, T5, T8), tokens pendientes en P9 sin T9 y
+  cruce contra ciclos completos (OK / DIFIERE).
+- Duracion entre el primer y el ultimo timestamp (si el log tiene timestamps).
+- Veredicto final: OK o FALLA.
+
+
+CODIGOS DE SALIDA
+-----------------
+- 0 : Veredicto OK (traza valida).
+- 1 : Error en los argumentos o archivo inexistente / es una carpeta.
+- 2 : Veredicto FALLA (invariantes invalidos, residuo o total distinto al esperado).
