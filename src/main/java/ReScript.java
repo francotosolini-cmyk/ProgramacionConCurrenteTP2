@@ -207,7 +207,7 @@ public class ReScript {
             }
         }
 
-        String resto = s.trim();
+        String resto = s.trim().replaceAll("\\s+", " ");
         int totalInvariantes = countTarjeta + countAltoRiesgo + countTransferencia;
         boolean valido = resto.isEmpty() && totalInvariantes > 0
                 && (totalEsperado < 0 || totalInvariantes == totalEsperado);
