@@ -38,7 +38,7 @@ public class Main {
 
         String fecha = LocalDateTime.now() //Obtiene la fecha y hora actual y la formatea como "yyyy-MM-dd_HH-mm-ss-SSS"
             .format(DateTimeFormatter.ofPattern("uuuu-MM-dd_HH-mm-ss-SSS"));
-        String rutaLog = "resultados/logs/ejecucion_" + etiqueta + "_" + fecha + ".log"; //Une la carpeta, la etiqueta, la fecha y la extension
+        String rutaLog = "resultados/logs/ejecucion7hilosP0_" + etiqueta + "_" + fecha + ".log"; //Une la carpeta, la etiqueta, la fecha y la extension
         ConfigPagos config = new ConfigPagos(rutaLog);
         // El logger se crea antes del handler para poder cerrarlo si un hilo muere
         Logger logger = new Logger(config.getLogFilePath());
@@ -62,10 +62,9 @@ public class Main {
 
         List<Thread> hilos = new ArrayList<>();
 
-        // 3 hilos de Admisión (T0)
-        for (int i = 0; i < 3; i++) {
-            hilos.add(new Thread(new AdmisionWorker(monitor), "Admision-" + i));
-        }
+        // 1 hilos de Admisión (T0)
+        hilos.add(new Thread(new AdmisionWorker(monitor), "Admision-0" ));
+
 
         // 1 hilo por cada rama de procesamiento
         hilos.add(new Thread(new TarjetaWorker(monitor), "Tarjeta-0"));
